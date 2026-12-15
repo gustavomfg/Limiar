@@ -1,0 +1,12 @@
+#!/bin/sh
+# Lançado pelo Hyprland no início (hyprland.start). Pinta o wallpaper nítido
+# na camada background até o Caelestia cobrir a tela; sai sozinho.
+# Prefere a cópia que o greeter mostrou; sem ela, o wallpaper do Caelestia.
+dir=$(dirname -- "$(readlink -f -- "$0")")
+wall=/var/lib/umbra/current
+if [ ! -r "$wall" ]; then
+    wall="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/current"
+fi
+[ -r "$wall" ] || exit 0
+command -v qs >/dev/null 2>&1 || exit 0
+UMBRA_HANDOFF_WALLPAPER=$(readlink -f -- "$wall") exec qs -n -p "$dir/painter.qml"

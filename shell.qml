@@ -43,6 +43,18 @@ ShellRoot {
         capsLockOn: keyboard.capsLock || Quickshell.env("NOCTURNE_PREVIEW_CAPSLOCK") === "1"
         keyboardLayout: keyboard.layout
         reducedMotion: Quickshell.env("NOCTURNE_REDUCED_MOTION") === "1"
+        // Preview: the wallpaper Caelestia shows right now.
+        wallpaper: Quickshell.env("UMBRA_WALLPAPER")
+                   || (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/caelestia/wallpaper/current"
+        // Sample catalog so the menus have something to show.
+        sessionOptions: [
+            { id: "hyprland", name: "Hyprland" },
+            { id: "hyprland-uwsm", name: "Hyprland (uwsm)" },
+            { id: "plasma", name: "Plasma (Wayland)" }
+        ]
+        selectedSessionIndex: previewSession
+        onSessionChosen: index => previewSession = index
+        property int previewSession: 0
     }
 
     PreviewAuthenticator {

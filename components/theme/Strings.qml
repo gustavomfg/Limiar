@@ -20,6 +20,14 @@ QtObject {
     function prompt(text) {
         return pt && text === "Enter your password" ? "Digite sua senha" : text;
     }
+    // Placeholder of the login pill: the usual PAM password prompts become
+    // "Senha"/"Password"; anything else (OTP, tokens) is shown verbatim.
+    function fieldPlaceholder(text) {
+        const t = (text || "").trim();
+        if (t.length === 0 || t === "Enter your password" || /^(password|senha)\s*:?$/i.test(t))
+            return pt ? "Senha" : "Password";
+        return t.replace(/:\s*$/, "");
+    }
     function date(value) {
         if (!pt)
             return Qt.formatDateTime(value, "dddd, d MMMM");
@@ -32,6 +40,9 @@ QtObject {
     readonly property string preparing: pt ? "Preparando seu espaço" : "Preparing your space"
     readonly property string failed: pt ? "Não foi possível entrar. Tente de novo." : "Couldn't sign in. Try again."
     readonly property string capsLock: "Caps Lock"
+    readonly property string capsLockOn: pt ? "Caps Lock ativado" : "Caps Lock is on"
+    readonly property string wrongPassword: pt ? "Senha incorreta. Confira o Caps Lock e tente de novo." : "Wrong password. Check Caps Lock and try again."
+    readonly property string keyboardLayout: pt ? "Layout do teclado" : "Keyboard layout"
     readonly property string signIn: pt ? "Entrar" : "Sign in"
     readonly property string peek: pt ? "Segure para mostrar a senha" : "Hold to show password"
     readonly property string power: pt ? "Energia" : "Power"

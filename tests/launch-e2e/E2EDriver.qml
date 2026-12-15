@@ -15,23 +15,16 @@ Item {
         interval: 600
         running: true
         onTriggered: {
-            function find(item, name) {
-                if (item.objectName === name) return item;
-                for (let child of item.children || []) {
-                    const found = find(child, name);
-                    if (found) return found;
-                }
-                return null;
-            }
-            const network = find(root.chrome, "networkIndicator");
-            const audio = find(root.chrome, "audioIndicator");
-            if (!network || !audio || !network.visible || !audio.visible
-                    || network.interactive || audio.interactive) {
-                console.error("e2e: status indicators missing or interactive");
+            // The "relógio janela" design dropped the network/audio
+            // indicators; the top controls are session and power.
+            const chrome = root.chrome;
+            if (!chrome || !chrome.sessionButton || !chrome.powerButton
+                    || !chrome.sessionButton.visible || !chrome.powerButton.visible) {
+                console.error("e2e: top controls missing");
                 Qt.exit(1);
                 return;
             }
-            console.info("e2e: status indicators visible and read-only");
+            console.info("e2e: top controls visible");
             console.info("e2e: wake");
             root.controller.wake();
             submitTimer.start();

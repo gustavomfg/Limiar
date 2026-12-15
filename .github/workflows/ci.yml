@@ -20,7 +20,7 @@ jobs:
         run: >-
           pacman -Syu --noconfirm --needed git python quickshell greetd
           greetd-agreety cage qt6-base qt6-declarative qt6-wayland qt6-svg
-          qt6-shadertools wayland wayland-protocols pkgconf adwaita-fonts
+          wayland wayland-protocols pkgconf adwaita-fonts
           noto-fonts mesa dbus ripgrep
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -62,7 +62,7 @@ JSON
 # Last selection picks the second session; the default user is the first.
 printf '{"version": 1, "user": "launch-fixture", "session": "fixture-session"}\n' > "$run_root/fixture/state.json"
 cp -- "$project_root/tests/launch-e2e/E2EDriver.qml" "$run_root/stage/E2EDriver.qml"
-cp -a -- "$resource_root/assets" "$resource_root/shaders" "$run_root/stage/"
+cp -a -- "$resource_root/assets" "$run_root/stage/"
 # Inject the driver as the last child of ShellRoot.
 python3 - "$greeter_entry" "$run_root/stage/shell.qml" "$with_probe" "$probe_module" <<'PY'
 import json, pathlib, sys
@@ -121,8 +121,8 @@ import json, re, sys
 
 status = json.load(open(sys.argv[1], encoding="utf-8"))
 log = re.sub(r"\x1b\[[0-9;]*m", "", open(sys.argv[2], encoding="utf-8", errors="replace").read())
-if "e2e: status indicators visible and read-only" not in log:
-    raise SystemExit("FAIL: production status indicators were not verified")
+if "e2e: top controls visible" not in log:
+    raise SystemExit("FAIL: production top controls were not verified")
 with_probe = sys.argv[3] == "1"
 markers = re.findall(r"nocturne-launch: ([a-z-]+)", log)
 print("Fixture: create_session={create_session} start_session={start_session}".format(**status))

@@ -29,7 +29,6 @@ depends=(
     'adwaita-fonts'
     'noto-fonts'
 )
-makedepends=('qt6-shadertools')
 backup=('etc/nocturne-greeter/greetd.toml' 'etc/nocturne-greeter/environment')
 options=('!debug')
 install=nocturne-greeter.install
@@ -42,7 +41,6 @@ _repo() {
 
 build() {
     NOCTURNE_BUILD_DIR="$srcdir/build" "$(_repo)/scripts/build-presentation-probe.sh"
-    NOCTURNE_SHADER_OUTPUT="$srcdir/build/pulse.frag.qsb" "$(_repo)/scripts/build-shader.sh"
 }
 
 check() {
@@ -60,16 +58,20 @@ package() {
     install -Dm644 "$repo/greeter/shell.qml" "$share/shell.qml"
     local component
     for component in \
-        AuthPanel.qml AuthenticatorBridge.qml ClockDisplay.qml CosmicScene.qml \
+        AuthenticatorBridge.qml \
         GreetdAuthenticator.qml GreeterCatalog.qml GreeterController.qml \
-        GreeterWindow.qml GreeterSystemStatus.qml IconButton.qml SessionLaunchGate.qml \
-        SessionLaunchPolicy.qml SystemChrome.qml KeyboardStatus.qml greeter-model.js \
+        GreeterWindow.qml GreeterSystemStatus.qml SessionLaunchGate.qml \
+        SessionLaunchPolicy.qml KeyboardStatus.qml greeter-model.js \
+        ClockWindowScene.qml LoginPill.qml TopControls.qml GlassButton.qml GlassMenu.qml \
+        UiText.qml UiIcon.qml \
         theme/qmldir theme/Theme.qml theme/Strings.qml; do
         install -Dm644 "$repo/components/$component" "$share/components/$component"
     done
     install -Dm644 "$repo/assets/nocturne-mark.svg" "$share/assets/nocturne-mark.svg"
     install -Dm644 -t "$share/assets/icons" "$repo"/assets/icons/*.svg
-    install -Dm644 "$srcdir/build/pulse.frag.qsb" "$share/shaders/pulse.frag.qsb"
+    install -Dm644 -t "$share/assets/icons/relogio" "$repo"/assets/icons/relogio/*
+    install -Dm644 -t "$share/assets/fonts" "$repo"/assets/fonts/*.ttf
+    install -Dm644 "$repo/assets/fonts/OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/OFL-BricolageGrotesque.txt"
 
     install -Dm644 -t "$pkgdir/usr/lib/qt6/qml/Nocturne/Presentation" \
         "$srcdir/build/qml/Nocturne/Presentation/libnocturnepresentation.so" \
