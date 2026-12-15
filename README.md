@@ -2,15 +2,23 @@
 
 Português (Brasil) · [English](README.en.md)
 
-Greeter para sessões Wayland, construído com **Quickshell, QML e GLSL** e integrado ao **greetd + PAM**. A interface combina um corpo obsidiano, matéria orbital animada e uma tela de autenticação minimalista.
+Greeter para sessões Wayland, construído com **Quickshell e QML** e integrado ao **greetd + PAM**. O design é o **"relógio janela"**: a tela inteira mostra o wallpaper desfocado e escurecido, e só os números gigantes do relógio são uma janela para o wallpaper nítido. Data, pílula de login e controles flutuam sobre o vidro, sem cartão.
 
 **Versão `1.0.0-2` — base funcional concluída para a estação Arch Linux x86_64 / Wayland do autor, com um monitor.** Login real, navegação dos menus por teclado, checagem de compatibilidade com Qt, recuperação por login em texto e empacotamento foram validados. Outras GPUs e configurações físicas com vários monitores ficam fora do escopo desta versão. Veja o [escopo de suporte e os resultados de validação](docs/COMPATIBILITY.md).
 
-![Tela de autenticação do UMBRA](docs/screenshots/umbra-auth-pt-BR.png)
+![Tela de login do UMBRA](docs/screenshots/final/1920x1080-auth.png)
 
-![Tela de repouso do UMBRA](docs/screenshots/umbra-idle-pt-BR.png)
+| Erro | Menu da sessão | Transição | Fim (primeiro frame da sessão) |
+|---|---|---|---|
+| ![](docs/screenshots/final/1920x1080-failure.png) | ![](docs/screenshots/final/1920x1080-session.png) | ![](docs/screenshots/final/1920x1080-collapse.png) | ![](docs/screenshots/final/1920x1080-black.png) |
 
-*Interface atual em português, capturada em 1920×1080 pelo modo preview com uma identidade de demonstração.*
+*Capturado em 1920×1080 pelo modo preview (`scripts/capture-preview.sh`) com uma identidade de demonstração.*
+
+Depois de o greetd aceitar a senha, a pílula, a data e os controles somem, o relógio cresce 2.4x e o véu se dissolve. A tela termina no wallpaper nítido, e é esse frame opaco (não mais o preto) que o launch gate segura até o compositor apresentá-lo, antes de pedir a sessão ao greetd.
+
+### Wallpaper
+
+O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `NOCTURNE_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/umbra/current`. Sem arquivo legível, mostra um gradiente pastel. Nada no pacote copia o wallpaper para lá: copie à mão ou aponte `NOCTURNE_WALLPAPER` para uma imagem legível por todos. No preview, o wallpaper atual do Caelestia é usado.
 
 ## Recursos
 
@@ -60,7 +68,8 @@ XCURSOR_SIZE=24
 XKB_DEFAULT_LAYOUT=br             # layout para digitar a senha
 XKB_DEFAULT_VARIANT=abnt2
 NOCTURNE_LANGUAGE=pt-BR           # en ou pt-BR; sem ela, segue o LANG
-NOCTURNE_REDUCED_MOTION=1         # mantém o planeta parado
+NOCTURNE_REDUCED_MOTION=1         # sem o zoom do relógio na entrada
+NOCTURNE_WALLPAPER=/var/lib/umbra/current   # imagem do fundo (caminho absoluto)
 ```
 
 As alterações valem no próximo início do greeter.

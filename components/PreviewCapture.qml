@@ -103,7 +103,7 @@ Item {
                     root.authPanel.inputField.text = "preview";
                     root.controller.noteKey();
                 }
-                interval = root.selectedState === "power" || root.selectedState === "session" ? 320 : 60;
+                interval = root.selectedState === "power" || root.selectedState === "session" ? 900 : 60;
                 break;
             case 5:
                 root.capture(root.selectedState === "power" ? "power" : root.selectedState === "session" ? "session" : root.selectedState === "typing-long" ? "typing-long" : "typing");
@@ -130,11 +130,13 @@ Item {
                 break;
             case 9:
                 root.authPanel.submit(true);
-                interval = 740;
+                // Preview success lands after responseDelay (360 ms); the
+                // exit transition then runs 1.3 s. "collapse" is its middle.
+                interval = 1010;
                 break;
             case 10:
                 root.capture("collapse");
-                interval = 850;
+                interval = 1300;
                 break;
             case 11:
                 root.capture("black");

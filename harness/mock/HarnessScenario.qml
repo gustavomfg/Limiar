@@ -116,7 +116,9 @@ Item {
 
     Timer {
         id: afterRetry
-        interval: 700
+        // The failure timeline itself is 700 ms and starts when the fixture
+        // rejects, a few ms after submit; give the return to Auth margin.
+        interval: 900
         repeat: false
         onTriggered: root.capture()
     }

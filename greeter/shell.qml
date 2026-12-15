@@ -91,6 +91,10 @@ ShellRoot {
         capsLockOn: keyboard.capsLock
         keyboardLayout: keyboard.layout
         reducedMotion: Quickshell.env("NOCTURNE_REDUCED_MOTION") === "1"
+        // The greeter user cannot read anyone's home: a copy of the wallpaper
+        // lives in /var/lib/umbra (or NOCTURNE_WALLPAPER from the environment
+        // file). Missing: pastel gradient.
+        wallpaper: Quickshell.env("NOCTURNE_WALLPAPER") || "/var/lib/umbra/current"
         sessionContextText: Strings.session
         powerUnavailableText: Strings.unavailable
         audioUnavailableText: Strings.audioBeforeSignIn

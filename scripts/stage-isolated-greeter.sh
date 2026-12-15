@@ -37,6 +37,13 @@ common_components=(
     SystemChrome.qml
     KeyboardStatus.qml
     greeter-model.js
+    ClockWindowScene.qml
+    LoginPill.qml
+    TopControls.qml
+    GlassButton.qml
+    GlassMenu.qml
+    UiText.qml
+    UiIcon.qml
     theme/qmldir
     theme/Theme.qml
     theme/Strings.qml
