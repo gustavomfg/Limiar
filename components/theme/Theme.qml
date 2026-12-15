@@ -29,7 +29,7 @@ QtObject {
     readonly property color pastelC: "#b8d4f2"
 
     // Previous design; still read by components that are no longer on screen
-    // (AuthPanel, SystemChrome, ClockDisplay, IconButton, CosmicScene).
+    // (ClockDisplay, IconButton).
     readonly property color secondary: "#cfc3e3"
     readonly property color quiet: "#a99dbf"
     readonly property color lilac: "#ffb4ab"

@@ -62,7 +62,7 @@ JSON
 # Last selection picks the second session; the default user is the first.
 printf '{"version": 1, "user": "launch-fixture", "session": "fixture-session"}\n' > "$run_root/fixture/state.json"
 cp -- "$project_root/tests/launch-e2e/E2EDriver.qml" "$run_root/stage/E2EDriver.qml"
-cp -a -- "$resource_root/assets" "$resource_root/shaders" "$run_root/stage/"
+cp -a -- "$resource_root/assets" "$run_root/stage/"
 # Inject the driver as the last child of ShellRoot.
 python3 - "$greeter_entry" "$run_root/stage/shell.qml" "$with_probe" "$probe_module" <<'PY'
 import json, pathlib, sys

@@ -55,7 +55,7 @@ if ((width < 640 || width > 5120 || height < 480 || height > 2880 || outputs < 1
     exit 2
 fi
 case "$fault" in
-    none|qml|shader|compositor|quickshell) ;;
+    none|qml|compositor|quickshell) ;;
     *) printf 'Unknown fault fixture: %s\n' "$fault" >&2; exit 2 ;;
 esac
 case "$scenario" in
@@ -246,8 +246,6 @@ cp -- "$project_root/harness/mock/MockAuthenticator.qml" "$project_root/harness/
 
 if [[ "$fault" == qml ]]; then
     printf 'This is intentionally invalid QML\n' > "$runtime_root/stage/shell.qml"
-elif [[ "$fault" == shader ]]; then
-    rm -- "$runtime_root/stage/shaders/pulse.frag.qsb"
 fi
 
 locale_name="${LANG:-C.UTF-8}"
