@@ -37,7 +37,9 @@ scripts/preview.sh --mock            # sem sddm instalado: harness com usuários
 scripts/preview.sh --shots pasta/    # harness + screenshots de cada estado
 ```
 
-No harness, a senha certa é `umbra`; qualquer outra mostra o erro.
+No harness, a senha certa é `umbra`; qualquer outra mostra o erro. As screenshots de `docs/screenshots/final/` saem do harness; o `--test-mode` do sddm não conecta ao daemon, então nele dá para ver o tema e os menus, mas o login não responde.
+
+O greeter pode receber uma superfície RGB565 (16 bits) no Wayland; um grão leve sobre o véu (`Theme.grainOpacity`) evita faixas no degradê.
 
 ## Instalar
 

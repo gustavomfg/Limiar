@@ -71,6 +71,7 @@ QtObject {
     readonly property int blurSourceWidth: 480   // wallpaper reduzido usado só no blur
     readonly property real blur: 1.0
     readonly property int blurMax: 64            // ~30 px na tela
+    readonly property real grainOpacity: 0.06    // dithering do véu
 
     // ---------- durações (ms) ----------
     readonly property int hoverDuration: 140

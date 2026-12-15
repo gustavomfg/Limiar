@@ -159,6 +159,15 @@ Item {
             color: Theme.veil
             opacity: Theme.veilOpacity
         }
+        // Grão leve: quebra as faixas do degradê em superfícies de 16 bits
+        // (o EGL do Wayland costuma entregar RGB565 ao greeter).
+        Image {
+            anchors.fill: parent
+            source: "icons/grain.png"
+            fillMode: Image.Tile
+            opacity: Theme.grainOpacity
+            smooth: false
+        }
     }
 
     // A máscara: o relógio, invisível, renderizado em layer.
