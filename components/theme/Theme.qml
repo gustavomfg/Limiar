@@ -28,17 +28,6 @@ QtObject {
     readonly property color pastelB: "#d6c6f4"
     readonly property color pastelC: "#b8d4f2"
 
-    // Previous design; still read by components that are no longer on screen
-    // (ClockDisplay, IconButton).
-    readonly property color secondary: "#cfc3e3"
-    readonly property color quiet: "#a99dbf"
-    readonly property color lilac: "#ffb4ab"
-    readonly property color purple: "#ffc9b5"
-    readonly property color graphite: "#1d1733"
-    readonly property color menuActive: "#2b2347"
-    readonly property color outline: "#4a4166"
-    readonly property color surfaceEdge: "#3a3256"
-
     // ---------- type ----------
     readonly property FontLoader displayFont: FontLoader { source: "../../assets/fonts/BricolageGrotesque-ExtraBold.ttf" }
     readonly property FontLoader textFont: FontLoader { source: "../../assets/fonts/BricolageGrotesque-Medium.ttf" }

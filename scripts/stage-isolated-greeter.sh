@@ -23,13 +23,11 @@ mkdir -p "$build_tree/components/theme" "$build_tree/assets"
 
 common_components=(
     AuthenticatorBridge.qml
-    ClockDisplay.qml
     GreetdAuthenticator.qml
     GreeterCatalog.qml
     GreeterController.qml
     GreeterWindow.qml
     GreeterSystemStatus.qml
-    IconButton.qml
     SessionLaunchGate.qml
     SessionLaunchPolicy.qml
     KeyboardStatus.qml
