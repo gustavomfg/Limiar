@@ -18,7 +18,7 @@ Depois de o greetd aceitar a senha, a pílula, a data e os controles somem, o re
 
 ### Wallpaper
 
-O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `NOCTURNE_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/umbra/current`. Sem arquivo legível, mostra um gradiente pastel. Nada no pacote copia o wallpaper para lá: copie à mão ou aponte `NOCTURNE_WALLPAPER` para uma imagem legível por todos. No preview, o wallpaper atual do Caelestia é usado.
+O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `UMBRA_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/umbra/current`. Sem arquivo legível, mostra um gradiente pastel. Nada no pacote copia o wallpaper para lá: copie à mão ou aponte `UMBRA_WALLPAPER` para uma imagem legível por todos. No preview, o wallpaper atual do Caelestia é usado.
 
 ## Recursos
 
@@ -26,18 +26,18 @@ O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa 
 - Seleção de usuários locais e de sessões Wayland instaladas, com memória da última escolha.
 - Catálogo de sessões gerado a partir de `/usr/share/wayland-sessions`, incluindo Hyprland, Hyprland via uwsm e Plasma Wayland quando instalados.
 - Suspender, reiniciar e desligar pela tela de login.
-- Transição animada para a sessão, liberada somente após a apresentação do quadro preto pelo compositor.
-- Layout responsivo, navegação por teclado, relógio e shader orbital.
-- Topo livre e indicadores de rede/áudio sempre visíveis ao lado de energia, somente para leitura. Antes do login, a rede vem do NetworkManager; o áudio informa indisponibilidade até a sessão do usuário iniciar.
+- Transição para a sessão (relógio cresce, véu se dissolve), liberada somente após o compositor apresentar o frame final com o wallpaper nítido.
+- Layout proporcional à altura da tela e navegação por teclado.
+- Canto superior direito com layout do teclado (somente leitura), sessão e energia.
 - Pacote Arch Linux com módulo de apresentação, configuração do greetd e hooks do pacman.
 - Preview na sessão atual e harness Wayland isolado para desenvolvimento.
 - Menus com setas, Home/End, foco visível e retorno do foco ao fechar.
 - Recuperação por login em texto quando uma atualização do Qt exige recompilar o módulo de apresentação.
 - Interface em português (pt-BR) ou inglês, com saudação conforme o horário.
-- Indicador de Caps Lock e do layout de teclado na linha de dica; ícone de olho para ver a senha enquanto é segurado.
-- Senha errada respondida por uma onda lilás nos anéis e pelos pontos tremendo, sem flash; durante a espera do PAM, a órbita continua em movimento.
-- Reiniciar e desligar reaproveitam o colapso dos anéis antes da ação.
-- Hero a ~30 fps em repouso, sincronizado com a taxa do monitor nas interações, e opção de movimento reduzido.
+- Aviso de Caps Lock abaixo da pílula de login.
+- Senha errada: a pílula treme, ganha contorno de erro e mostra a mensagem, que some ao digitar; durante a espera do PAM, a seta do botão pulsa.
+- Reiniciar e desligar esmaecem a interface antes da ação.
+- Cena estática em repouso (nada é redesenhado) e opção de movimento reduzido.
 - Cursor, layout de teclado e idioma configuráveis para combinar com a sessão.
 
 ## Instalação no Arch Linux
@@ -69,7 +69,7 @@ XKB_DEFAULT_LAYOUT=br             # layout para digitar a senha
 XKB_DEFAULT_VARIANT=abnt2
 NOCTURNE_LANGUAGE=pt-BR           # en ou pt-BR; sem ela, segue o LANG
 NOCTURNE_REDUCED_MOTION=1         # sem o zoom do relógio na entrada
-NOCTURNE_WALLPAPER=/var/lib/umbra/current   # imagem do fundo (caminho absoluto)
+UMBRA_WALLPAPER=/var/lib/umbra/current   # imagem do fundo (caminho absoluto)
 ```
 
 As alterações valem no próximo início do greeter.
@@ -139,7 +139,6 @@ No preview, `Enter` simula uma falha e `Ctrl+Enter` simula o sucesso visual. Os 
 Os comandos abaixo partem da raiz do clone:
 
 ```sh
-./scripts/build-shader.sh
 ./scripts/build-presentation-probe.sh
 ./scripts/test-greeter.sh
 ./scripts/lint-qml.sh
@@ -180,15 +179,17 @@ Para sequências de movimento, `NOCTURNE_CAPTURE_STATE=wait-at`, `failure-at` ou
 | --- | --- |
 | `greeter/shell.qml` | Entrada de produção para greetd |
 | `shell.qml` | Entrada do preview na sessão atual |
-| `components/GreeterWindow.qml` | Composição responsiva, foco, relógio do shader e transição de energia |
+| `components/GreeterWindow.qml` | Composição, foco, transição de saída e de energia |
+| `components/ClockWindowScene.qml` | Wallpaper nítido, véu borrado e a máscara do relógio |
+| `components/LoginPill.qml`, `TopControls.qml` | Pílula de login e controles do canto |
 | `components/theme/` | Tokens de cor e tipografia (`Theme`) e textos em pt-BR/inglês (`Strings`) |
 | `components/KeyboardStatus.qml` | Caps Lock pelos LEDs em `/sys/class/leds` e layout de teclado |
 | `components/GreeterController.qml` | Estados de repouso, autenticação, sucesso e falha |
 | `components/GreetdAuthenticator.qml`, `AuthenticatorBridge.qml` | Autenticação, prompts PAM e cancelamento |
 | `components/GreeterCatalog.qml`, `greeter-model.js` | Usuários, sessões e última escolha |
 | `components/SessionLaunchPolicy.qml`, `SessionLaunchGate.qml` | Política administrativa e liberação do lançamento |
-| `presentation/` | Módulo C++ que confirma a apresentação do quadro preto via `wp_presentation` |
-| `shaders/`, `assets/` | Shader orbital, marca e ícones |
+| `presentation/` | Módulo C++ que confirma a apresentação do frame final via `wp_presentation` |
+| `assets/` | Fonte Bricolage Grotesque (OFL), marca e ícones |
 | `system/`, `packaging/arch/` | Catálogo de sessões, configuração, hooks e pacote |
 | `harness/`, `tests/`, `vm/` | Mocks, testes e ferramentas da VM descartável |
 

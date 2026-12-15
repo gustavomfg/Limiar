@@ -44,7 +44,7 @@ ShellRoot {
         keyboardLayout: keyboard.layout
         reducedMotion: Quickshell.env("NOCTURNE_REDUCED_MOTION") === "1"
         // Preview: the wallpaper Caelestia shows right now.
-        wallpaper: Quickshell.env("NOCTURNE_WALLPAPER")
+        wallpaper: Quickshell.env("UMBRA_WALLPAPER")
                    || (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/caelestia/wallpaper/current"
         // Sample catalog so the menus have something to show.
         sessionOptions: [

@@ -19,13 +19,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "$build_tree/components/theme" "$build_tree/assets" "$build_tree/shaders"
+mkdir -p "$build_tree/components/theme" "$build_tree/assets"
 
 common_components=(
-    AuthPanel.qml
     AuthenticatorBridge.qml
     ClockDisplay.qml
-    CosmicScene.qml
     GreetdAuthenticator.qml
     GreeterCatalog.qml
     GreeterController.qml
@@ -34,7 +32,6 @@ common_components=(
     IconButton.qml
     SessionLaunchGate.qml
     SessionLaunchPolicy.qml
-    SystemChrome.qml
     KeyboardStatus.qml
     greeter-model.js
     ClockWindowScene.qml
@@ -61,17 +58,12 @@ if [[ -n "$(find "$project_root/assets" -type l -print -quit)" ]]; then
     exit 1
 fi
 cp -a -- "$project_root/assets/." "$build_tree/assets/"
-if [[ -L "$project_root/shaders/pulse.frag.qsb" ]]; then
-    printf 'Refusing a symlinked QSB.\n' >&2
-    exit 1
-fi
-cp -- "$project_root/shaders/pulse.frag.qsb" "$build_tree/shaders/pulse.frag.qsb"
 # Production entrypoint; tests replace its root-owned paths with fixtures.
 cp -- "$project_root/greeter/shell.qml" "$build_tree/shell.qml"
 
 (
     cd "$build_tree"
-    find shell.qml components assets shaders -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+    find shell.qml components assets -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
 )
 
 if [[ -e "$staging_tree" ]]; then
