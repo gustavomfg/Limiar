@@ -58,9 +58,9 @@ package() {
     install -Dm644 "$repo/greeter/shell.qml" "$share/shell.qml"
     local component
     for component in \
-        AuthenticatorBridge.qml ClockDisplay.qml \
+        AuthenticatorBridge.qml \
         GreetdAuthenticator.qml GreeterCatalog.qml GreeterController.qml \
-        GreeterWindow.qml GreeterSystemStatus.qml IconButton.qml SessionLaunchGate.qml \
+        GreeterWindow.qml GreeterSystemStatus.qml SessionLaunchGate.qml \
         SessionLaunchPolicy.qml KeyboardStatus.qml greeter-model.js \
         ClockWindowScene.qml LoginPill.qml TopControls.qml GlassButton.qml GlassMenu.qml \
         UiText.qml UiIcon.qml \
