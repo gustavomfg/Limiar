@@ -9,10 +9,12 @@ Item {
     property var intervals: []
     property double previousTick: 0
 
+    // Frame cadence of the greeter window (the orbit shader clock is gone).
     Connections {
-        target: root.greeter
+        target: root.greeter ? root.greeter.presentationWindow : null
         enabled: root.metricsEnabled
-        function onShaderTimeChanged() {
+        ignoreUnknownSignals: true
+        function onFrameSwapped() {
             const now = Date.now();
             if (root.previousTick > 0 && root.intervals.length < 500)
                 root.intervals.push(now - root.previousTick);
