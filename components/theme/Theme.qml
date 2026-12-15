@@ -71,6 +71,7 @@ QtObject {
     readonly property real menuWidth: 240
     readonly property real iconSize: 20
     readonly property real ringWidth: 2
+    readonly property real caretWidth: 2
     readonly property real emptyButtonOpacity: 0.55
 
     // ---------- blur ----------
@@ -80,6 +81,8 @@ QtObject {
     readonly property real grainOpacity: 0.06    // dither against banding on 16-bit surfaces
 
     // ---------- durations (ms) ----------
+    readonly property int caretBlinkPeriod: 1000  // one full on/off cycle
+    readonly property int caretRestDelay: 500     // solid while typing, blinks again after this
     readonly property int hoverDuration: 140
     readonly property int menuDuration: 160
     readonly property int exitDuration: 300

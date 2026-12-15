@@ -254,6 +254,7 @@ FloatingWindow {
                 echoResponse: window.echoResponse
                 scaleFactor: canvas.s
                 capsLockOn: window.capsLockOn
+                reducedMotion: window.reducedMotion
                 previewShortcutsEnabled: window.previewShortcutsEnabled
             }
 
