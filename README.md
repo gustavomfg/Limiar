@@ -20,6 +20,27 @@ Depois de o greetd aceitar a senha, a pílula, a data e os controles somem, o re
 
 O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `UMBRA_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/umbra/current`. Sem arquivo legível, mostra um gradiente pastel. Nada no pacote copia o wallpaper para lá: copie à mão ou aponte `UMBRA_WALLPAPER` para uma imagem legível por todos. No preview, o wallpaper atual do Caelestia é usado.
 
+Copiar o wallpaper atual do Caelestia (e a cor média, usada pelo handoff abaixo):
+
+```sh
+sudo install -d -m 755 /var/lib/umbra
+sudo install -m 644 ~/.local/state/caelestia/wallpaper/current /var/lib/umbra/current
+magick /var/lib/umbra/current -resize '1x1!' -format '%[hex:p{0,0}]\n' info: | cut -c1-6 | sudo tee /var/lib/umbra/wallpaper.color
+sudo chmod 644 /var/lib/umbra/wallpaper.color
+```
+
+Ao trocar de wallpaper no Caelestia, repita esses comandos.
+
+### Handoff para o Hyprland
+
+`handoff/` faz o primeiro frame do Hyprland ser o mesmo wallpaper nítido em que o greeter terminou: `misc:background_color` na cor média (`/var/lib/umbra/wallpaper.color`), sem logo nem splash, e um Quickshell curto (`painter.qml`) que pinta o wallpaper na camada de fundo até o Caelestia abrir o dele e sai sozinho em 10 s. Para ativar, no fim de `~/.config/caelestia/hypr-user.lua`:
+
+```lua
+pcall(dofile, "/caminho/do/clone/handoff/umbra-handoff.lua")
+```
+
+Sem o arquivo, o `pcall` engole o erro e o Hyprland segue normal. Sem `/var/lib/umbra/current`, o pintor usa o wallpaper do Caelestia.
+
 ## Recursos
 
 - Autenticação real pelo greetd e pelo PAM da distribuição, com mensagens de erro e de bloqueio da conta.
