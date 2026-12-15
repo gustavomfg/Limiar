@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=UMBRA
+Description=Relógio janela: o wallpaper desfocado e, nos números do relógio, nítido.
+Author=Gustavo Maquias
+License=MIT
+Type=sddm-theme
+Version=2.0.0
+Website=https://github.com/gustavomfg/UMBRA
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=umbra
+Theme-API=2.0
+QtVersion=6

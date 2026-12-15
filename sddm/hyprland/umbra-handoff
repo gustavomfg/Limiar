@@ -1,0 +1,7 @@
+#!/bin/sh
+# Lançado pelo Hyprland logo no início (hyprland.start).
+# Prefere o wallpaper do próprio Caelestia (é o que o greeter copiou).
+cur="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/current"
+[ -r "$cur" ] && export UMBRA_HANDOFF_WALLPAPER="$(readlink -f "$cur")"
+command -v qs >/dev/null || exit 0
+exec qs -n -p /usr/share/umbra/handoff/shell.qml

@@ -30,3 +30,8 @@ dist/
 packaging/arch/src/
 packaging/arch/pkg/
 packaging/arch/*.pkg.tar.*
+
+# Pacote do tema SDDM
+packaging/sddm/src/
+packaging/sddm/pkg/
+packaging/sddm/*.pkg.tar.*

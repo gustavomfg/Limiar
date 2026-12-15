@@ -1,0 +1,47 @@
+# PKGBUILD local do tema SDDM do UMBRA ("relógio janela").
+#   cd packaging/sddm && makepkg -si
+# Não habilita o sddm nem desabilita o greetd: veja o README.
+
+pkgname=umbra-sddm-theme
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="UMBRA: tema SDDM 'relógio janela' com o wallpaper do Caelestia"
+arch=('any')
+license=('MIT' 'OFL-1.1')
+url='https://github.com/gustavomfg/UMBRA'
+depends=('sddm' 'qt6-declarative' 'qt6-svg' 'file' 'util-linux')
+optdepends=(
+    'imagemagick: cor média do wallpaper para o fundo do Hyprland'
+    'quickshell: pinta o wallpaper no primeiro frame do Hyprland'
+)
+backup=('etc/sddm.conf.d/umbra.conf' 'etc/umbra/wallpaper.conf')
+install=umbra-sddm-theme.install
+source=()
+
+_repo() { realpath "$startdir/../.."; }
+
+package() {
+    local repo theme
+    repo=$(_repo)
+    theme="$pkgdir/usr/share/sddm/themes/umbra"
+
+    install -d "$theme"
+    cp -r --no-preserve=ownership "$repo/sddm/umbra/." "$theme/"
+    rm -f "$theme/theme.conf.user"
+    find "$theme" -type d -exec chmod 0755 {} +
+    find "$theme" -type f -exec chmod 0644 {} +
+
+    install -Dm0755 "$repo/sddm/system/umbra-wallpaper-sync" "$pkgdir/usr/lib/umbra/umbra-wallpaper-sync"
+    install -Dm0644 "$repo/sddm/system/umbra-wallpaper-sync@.path"    "$pkgdir/usr/lib/systemd/system/umbra-wallpaper-sync@.path"
+    install -Dm0644 "$repo/sddm/system/umbra-wallpaper-sync@.service" "$pkgdir/usr/lib/systemd/system/umbra-wallpaper-sync@.service"
+    install -Dm0644 "$repo/sddm/system/umbra.conf"      "$pkgdir/etc/sddm.conf.d/umbra.conf"
+    install -Dm0644 "$repo/sddm/system/wallpaper.conf"  "$pkgdir/etc/umbra/wallpaper.conf"
+    install -dm0755 "$pkgdir/var/lib/umbra"
+
+    install -Dm0755 "$repo/sddm/hyprland/umbra-handoff"      "$pkgdir/usr/lib/umbra/umbra-handoff"
+    install -Dm0644 "$repo/sddm/hyprland/umbra-handoff.lua"  "$pkgdir/usr/share/umbra/hyprland/umbra-handoff.lua"
+    install -Dm0644 "$repo/sddm/hyprland/handoff/shell.qml"  "$pkgdir/usr/share/umbra/handoff/shell.qml"
+
+    install -Dm0644 "$repo/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm0644 "$repo/sddm/umbra/fonts/OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/OFL-BricolageGrotesque.txt"
+}

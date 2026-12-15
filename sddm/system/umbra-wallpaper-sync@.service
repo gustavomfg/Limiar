@@ -1,0 +1,7 @@
+[Unit]
+Description=UMBRA: copia o wallpaper de %i para o greeter
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/umbra/umbra-wallpaper-sync %i

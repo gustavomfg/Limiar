@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 — tema SDDM "relógio janela" (2026-12-15)
+
+- O UMBRA passa a ser um tema SDDM (Qt 6 / QML): wallpaper desfocado em toda a tela, nítido só dentro dos números do relógio.
+- Pílula de login, controles de layout/sessão/energia, erro com tremida, foco visível e Tab.
+- Transição sem tela preta: o relógio cresce, o véu some e só então o SDDM entra na sessão; o Hyprland começa no mesmo wallpaper.
+- umbra-wallpaper-sync + unit de path copiam o wallpaper do Caelestia para o greeter.
+- A versão greetd fica na branch `greetd`.
+
 ## Unreleased — package revision 1.0.0-3
 
 - Rebuild the presentation module automatically after Qt/Quickshell upgrades.
