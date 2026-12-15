@@ -21,6 +21,8 @@ FocusScope {
     property real scaleFactor: 1
     property bool capsLockOn: false
     property bool previewShortcutsEnabled: false
+    // NOCTURNE_REDUCED_MOTION: the caret stays solid instead of blinking.
+    property bool reducedMotion: false
     property alias inputField: field
     signal userCycleRequested
 
@@ -208,11 +210,40 @@ FocusScope {
                 font.weight: Theme.textWeight
                 font.pixelSize: Theme.fieldSize * root.s
                 font.letterSpacing: root.echoResponse ? 0 : 1.5 * root.s
+                // Own caret: Qt does not blink a custom delegate, and the
+                // greeter may run without a platform theme (cursorFlashTime).
                 cursorDelegate: Rectangle {
-                    width: Math.max(2, 2 * root.s)
+                    id: caret
+                    width: Math.max(1, Math.round(Theme.caretWidth * root.s))
                     color: Theme.accent
                     visible: root.focused
+                    readonly property bool blinking: visible && !field.typing && !root.reducedMotion
+                    onBlinkingChanged: if (!blinking) opacity = 1
+                    // ~1 s cycle: lit, soft fade out, off, soft fade in.
+                    SequentialAnimation on opacity {
+                        running: caret.blinking
+                        loops: Animation.Infinite
+                        PropertyAction { value: 1 }
+                        PauseAnimation { duration: Theme.caretBlinkPeriod * .35 }
+                        NumberAnimation { to: 0; duration: Theme.caretBlinkPeriod * .15; easing.type: Easing.InOutSine }
+                        PauseAnimation { duration: Theme.caretBlinkPeriod * .35 }
+                        NumberAnimation { to: 1; duration: Theme.caretBlinkPeriod * .15; easing.type: Easing.InOutSine }
+                    }
                 }
+                // True while keys arrive; the caret holds still until
+                // caretRestDelay passes without typing or moving it.
+                property bool typing: false
+                function noteActivity() {
+                    typing = true;
+                    caretRest.restart();
+                }
+                Timer {
+                    id: caretRest
+                    interval: Theme.caretRestDelay
+                    onTriggered: field.typing = false
+                }
+                onCursorPositionChanged: if (activeFocus) noteActivity()
+                onActiveFocusChanged: if (!activeFocus) { caretRest.stop(); typing = false; }
                 inputMethodHints: root.echoResponse
                                   ? Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                                   : Qt.ImhHiddenText | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
@@ -220,7 +251,10 @@ FocusScope {
                 Accessible.name: Strings.fieldPlaceholder(root.promptText)
                 Accessible.passwordEdit: !root.echoResponse
                 onTextChanged: if (length > 0) root.heldDots = 0
-                onTextEdited: root.controller.noteKey()
+                onTextEdited: {
+                    noteActivity();
+                    root.controller.noteKey();
+                }
                 onAccepted: root.submit()
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Escape) {
