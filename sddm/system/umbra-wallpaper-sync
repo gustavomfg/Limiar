@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# umbra-wallpaper-sync <usuário>
+#
+# O greeter roda como o usuário "sddm" e não lê o home de ninguém. Este script
+# (rodado como root pela unit umbra-wallpaper-sync@<usuário>.service) copia o
+# wallpaper atual do Caelestia para /var/lib/umbra e aponta o tema para ele em
+# theme.conf.user. Também grava a cor média, usada pelo Hyprland como
+# misc:background_color no primeiro frame.
+#
+# Outro arquivo: WALLPAPER=/caminho/da/imagem em /etc/umbra/wallpaper.conf.
+# Sem wallpaper válido, o tema cai no gradiente pastel.
+set -euo pipefail
+
+user=${1:?uso: umbra-wallpaper-sync <usuário>}
+state=${UMBRA_STATE_DIR:-/var/lib/umbra}
+theme=${UMBRA_THEME_DIR:-/usr/share/sddm/themes/umbra}
+conf=/etc/umbra/wallpaper.conf
+
+home=$(getent passwd "$user" | cut -d: -f6)
+[[ -n $home ]] || { echo "usuário desconhecido: $user" >&2; exit 1; }
+
+src=""
+if [[ -r $conf ]]; then
+    src=$(sed -n 's/^[[:space:]]*WALLPAPER[[:space:]]*=[[:space:]]*//p' "$conf" | tail -n1)
+    src=${src%\"}; src=${src#\"}
+fi
+if [[ -z $src ]]; then
+    for f in "$home/.local/state/caelestia/wallpaper/path.txt"; do
+        [[ -r $f ]] && src=$(head -n1 "$f")
+    done
+fi
+
+write_conf() {   # $1 = valor de background
+    local tmp
+    tmp=$(mktemp "$theme/.theme.conf.user.XXXXXX")
+    printf '# Gerado por umbra-wallpaper-sync. Não edite: use /etc/umbra/wallpaper.conf.\n[General]\nbackground=%s\n' "$1" > "$tmp"
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$theme/theme.conf.user"
+}
+
+install -d -m 0755 "$state"
+
+if [[ -z $src ]]; then
+    echo "nenhum wallpaper configurado; usando o gradiente" >&2
+    rm -f "$state/current" "$state/wallpaper.color"
+    write_conf ""
+    exit 0
+fi
+
+ext=${src##*.}; ext=${ext,,}
+case $ext in jpg|jpeg|png|webp) ;; *) ext=img ;; esac
+
+# Lê com as permissões do próprio usuário: o caminho vem de um arquivo dele, e
+# root não deve copiar para um lugar público algo que o usuário não poderia ler.
+tmp=$(mktemp "$state/.wallpaper.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+if [[ $(id -u) == "$(id -u "$user")" ]]; then
+    read_as_user=(cat --)
+else
+    read_as_user=(runuser -u "$user" -- cat --)
+fi
+if ! "${read_as_user[@]}" "$src" > "$tmp"; then
+    echo "não consegui ler $src como $user" >&2
+    exit 1
+fi
+case $(file -b --mime-type "$tmp") in
+    image/*) ;;
+    *) echo "$src não é uma imagem" >&2; exit 1 ;;
+esac
+
+dest="$state/wallpaper.$ext"
+chmod 0644 "$tmp"
+mv -f "$tmp" "$dest"
+trap - EXIT
+for old in "$state"/wallpaper.*; do
+    [[ $old == "$dest" || $old == "$state/wallpaper.color" ]] || rm -f "$old"
+done
+ln -sfn "$dest" "$state/current"
+
+# Cor média (rrggbb) para o fundo do Hyprland.
+if command -v magick >/dev/null; then
+    magick "$dest[0]" -resize '1x1!' -format '%[hex:p{0,0}]' info: 2>/dev/null \
+        | head -c 6 > "$state/wallpaper.color" || true
+fi
+
+write_conf "$dest"
+echo "wallpaper do greeter: $src -> $dest"

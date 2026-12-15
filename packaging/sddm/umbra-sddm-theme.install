@@ -1,0 +1,16 @@
+post_install() {
+    cat <<'MSG'
+==> UMBRA instalado em /usr/share/sddm/themes/umbra (Current=umbra em /etc/sddm.conf.d/umbra.conf).
+==> O sddm NÃO foi habilitado. Para acompanhar o wallpaper do Caelestia:
+      sudo systemctl enable --now umbra-wallpaper-sync@$USUARIO.path
+      sudo systemctl start umbra-wallpaper-sync@$USUARIO.service
+==> Troca de greetd para sddm: veja o README (abra um TTY antes).
+MSG
+}
+
+post_upgrade() { :; }
+
+post_remove() {
+    rm -f /usr/share/sddm/themes/umbra/theme.conf.user
+    rmdir /usr/share/sddm/themes/umbra 2>/dev/null || true
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=UMBRA: acompanha o wallpaper do Caelestia de %i
+
+[Path]
+# O Caelestia regrava path.txt sempre que o wallpaper muda.
+PathChanged=/home/%i/.local/state/caelestia/wallpaper/path.txt
+PathChanged=/etc/umbra/wallpaper.conf
+Unit=umbra-wallpaper-sync@%i.service
+
+[Install]
+WantedBy=multi-user.target
