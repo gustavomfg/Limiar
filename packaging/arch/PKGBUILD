@@ -67,8 +67,6 @@ package() {
         theme/qmldir theme/Theme.qml theme/Strings.qml; do
         install -Dm644 "$repo/components/$component" "$share/components/$component"
     done
-    install -Dm644 "$repo/assets/nocturne-mark.svg" "$share/assets/nocturne-mark.svg"
-    install -Dm644 -t "$share/assets/icons" "$repo"/assets/icons/*.svg
     install -Dm644 -t "$share/assets/icons/relogio" "$repo"/assets/icons/relogio/*
     install -Dm644 -t "$share/assets/fonts" "$repo"/assets/fonts/*.ttf
     install -Dm644 "$repo/assets/fonts/OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/OFL-BricolageGrotesque.txt"
