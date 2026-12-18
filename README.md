@@ -44,7 +44,7 @@ Sem o arquivo, o `pcall` engole o erro e o Hyprland segue normal. Sem `/var/lib/
 ## Recursos
 
 - Autenticação real pelo greetd e pelo PAM da distribuição, com mensagens de erro e de bloqueio da conta.
-- Seleção de usuários locais e de sessões Wayland instaladas, com memória da última escolha.
+- Seleção de usuários locais (clique no nome, na pílula) e de sessões Wayland instaladas, com memória da última escolha.
 - Catálogo de sessões gerado a partir de `/usr/share/wayland-sessions`, incluindo Hyprland, Hyprland via uwsm e Plasma Wayland quando instalados.
 - Suspender, reiniciar e desligar pela tela de login.
 - Transição para a sessão (relógio cresce, véu se dissolve), liberada somente após o compositor apresentar o frame final com o wallpaper nítido.
@@ -54,8 +54,8 @@ Sem o arquivo, o `pcall` engole o erro e o Hyprland segue normal. Sem `/var/lib/
 - Preview na sessão atual e harness Wayland isolado para desenvolvimento.
 - Menus com setas, Home/End, foco visível e retorno do foco ao fechar.
 - Recuperação por login em texto quando uma atualização do Qt exige recompilar o módulo de apresentação.
-- Interface em português (pt-BR) ou inglês, com saudação conforme o horário.
-- Aviso de Caps Lock abaixo da pílula de login.
+- Interface em português (pt-BR) ou inglês; a data acompanha o idioma.
+- Aviso de Caps Lock abaixo da pílula de login e cursor do campo que pisca com fade.
 - Senha errada: a pílula treme, ganha contorno de erro e mostra a mensagem, que some ao digitar; durante a espera do PAM, a seta do botão pulsa.
 - Reiniciar e desligar esmaecem a interface antes da ação.
 - Cena estática em repouso (nada é redesenhado) e opção de movimento reduzido.
@@ -128,14 +128,14 @@ sudo /usr/lib/nocturne-greeter/nocturne-greeter-sessions
 ## Uso
 
 - Clique no fundo ou pressione uma tecla para abrir a autenticação. `Espaço` apenas desperta a interface; outras teclas imprimíveis já iniciam a digitação.
-- Escolha o usuário no menu disponível em repouso e a sessão no menu da barra inferior.
+- Com mais de um usuário, clique no nome dentro da pílula (em repouso) para trocar. A sessão fica no menu do canto superior direito.
 - Digite a senha e pressione `Enter` ou clique na seta para entrar.
 - `Esc` fecha um menu aberto ou retorna ao repouso e limpa a senha.
-- Segure o ícone de olho, ao lado da seta, para ver a senha digitada. Caps Lock ligado aparece em lilás na linha de dica.
+- Caps Lock ligado aparece abaixo da pílula. Senha errada faz a pílula tremer e mostra a mensagem de erro.
 - O menu de energia oferece suspender, reiniciar e desligar.
 - Use `Tab` para chegar ao botão de um menu, `Enter` ou `Espaço` para abrir, setas ou `Home`/`End` para navegar e `Enter`/`Espaço` para selecionar. `Esc` fecha e devolve o foco; `Tab` fecha e avança ao próximo controle.
 
-A interface está em português (pt-BR) ou inglês, conforme `NOCTURNE_LANGUAGE` ou o `LANG`; a data acompanha o idioma. As fontes usadas são **Noto Sans Light**, **Adwaita Sans** e, no debug, **Adwaita Mono**.
+A interface está em português (pt-BR) ou inglês, conforme `NOCTURNE_LANGUAGE` ou o `LANG`; a data acompanha o idioma. A fonte é a **Bricolage Grotesque** (ExtraBold no relógio, Medium no resto), empacotada sob a OFL; no debug, **Adwaita Mono**.
 
 ## Preview
 
@@ -151,7 +151,7 @@ Abre em tela cheia na saída selecionada (por padrão, a saída na origem ou uma
 NOCTURNE_WINDOWED=1 NOCTURNE_WIDTH=1280 NOCTURNE_HEIGHT=720 ./scripts/run-preview.sh
 ```
 
-No preview, `Enter` simula uma falha e `Ctrl+Enter` simula o sucesso visual. Os controles de energia ficam desabilitados e os indicadores de rede, áudio e bateria são somente leitura. Use texto de teste no campo de senha: esse modo não autentica nem inicia sessões.
+No preview, `Enter` simula uma falha e `Ctrl+Enter` simula o sucesso visual. Os controles de energia ficam desabilitados e o menu de sessões usa um catálogo de exemplo. O fundo é o wallpaper atual do Caelestia (ou `UMBRA_WALLPAPER`). Use texto de teste no campo de senha: esse modo não autentica nem inicia sessões.
 
 `NOCTURNE_DEBUG=1` revela os controles de desenvolvimento; `NOCTURNE_USER_NAME` altera o nome exibido; `NOCTURNE_LANGUAGE` e `NOCTURNE_REDUCED_MOTION` funcionam como no greeter instalado. Em compositores com tiling, o layout do compositor pode substituir o tamanho solicitado.
 
@@ -172,7 +172,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 ./scripts/test-upgrade-recovery.sh
 ```
 
-Os testes cobrem estados da interface, teclado e foco, catálogo de usuários e sessões, integração com o protocolo greetd e bloqueio do lançamento sem o módulo de apresentação. Os testes de protocolo e de lançamento usam Cage sem janela de desktop e um socket fixture, sem autenticar usuários reais.
+Os testes cobrem estados da interface, a pílula de login, os menus do canto (mouse, setas, `Home`/`End`, `Esc`, `Tab`), textos em pt-BR/inglês, catálogo de usuários e sessões, integração com o protocolo greetd e bloqueio do lançamento sem o módulo de apresentação. Os testes de protocolo e de lançamento usam Cage sem janela de desktop e um socket fixture, sem autenticar usuários reais; sem o `cage` instalado, eles param com "Required program is missing".
 
 ### Harness isolado
 
@@ -192,7 +192,9 @@ O harness interativo abre um KWin Wayland aninhado, com runtime, socket e D-Bus 
 
 Gera imagens de estados da interface em `docs/screenshots/final/`, nas dimensões 1280×720, 1920×1080, 2560×1440 e 3440×1440. Cada estado usa um processo de preview separado. As imagens são renderizadas em canvases Qt; isso não altera a resolução do monitor nem equivale a testar quatro monitores físicos.
 
-Para sequências de movimento, `NOCTURNE_CAPTURE_STATE=wait-at`, `failure-at` ou `power-at` com `NOCTURNE_CAPTURE_OFFSET` (ms) capturam a espera do PAM, a falha e o colapso de energia em instantes escolhidos; `NOCTURNE_PREVIEW_DELAY` simula o atraso do PAM.
+As capturas saem em pt-BR por padrão; `NOCTURNE_LANGUAGE=en ./scripts/capture-preview.sh docs/screenshots/en` gera a versão em inglês usada no [README em inglês](README.en.md).
+
+Para sequências de movimento, `NOCTURNE_CAPTURE_STATE=wait-at`, `failure-at` ou `power-at` com `NOCTURNE_CAPTURE_OFFSET` (ms) capturam a espera do PAM, a falha e o esmaecimento de energia em instantes escolhidos; `NOCTURNE_PREVIEW_DELAY` simula o atraso do PAM.
 
 ## Arquitetura
 
@@ -210,11 +212,14 @@ Para sequências de movimento, `NOCTURNE_CAPTURE_STATE=wait-at`, `failure-at` ou
 | `components/GreeterCatalog.qml`, `greeter-model.js` | Usuários, sessões e última escolha |
 | `components/SessionLaunchPolicy.qml`, `SessionLaunchGate.qml` | Política administrativa e liberação do lançamento |
 | `presentation/` | Módulo C++ que confirma a apresentação do frame final via `wp_presentation` |
-| `assets/` | Fonte Bricolage Grotesque (OFL), marca e ícones |
+| `components/GlassButton.qml`, `GlassMenu.qml`, `UiIcon.qml`, `UiText.qml` | Botões, menus, ícones e texto de vidro |
+| `components/GreeterSystemStatus.qml`, `LiveSystemStatus.qml` | Nome da sessão para o canto (produção e preview) |
+| `handoff/` | Primeiro frame do Hyprland com o mesmo wallpaper nítido |
+| `assets/` | Fonte Bricolage Grotesque (OFL), ícones e textura de grão |
 | `system/`, `packaging/arch/` | Catálogo de sessões, configuração, hooks e pacote |
 | `harness/`, `tests/`, `vm/` | Mocks, testes e ferramentas da VM descartável |
 
-O greeter lê um catálogo escrito por root em `/var/lib/nocturne-greeter/sessions.json`; os comandos de sessão não vêm do campo de autenticação. O lançamento ocorre uma única vez, após a confirmação da apresentação do quadro preto. Sem o módulo de apresentação, ou se essa confirmação falhar, o lançamento fica bloqueado.
+O greeter lê um catálogo escrito por root em `/var/lib/nocturne-greeter/sessions.json`; os comandos de sessão não vêm do campo de autenticação. O lançamento ocorre uma única vez, após a confirmação da apresentação do frame final (o wallpaper nítido, ou o gradiente pastel sem wallpaper). Sem o módulo de apresentação, ou se essa confirmação falhar, o lançamento fica bloqueado.
 
 ## Compatibilidade e documentação
 
@@ -225,9 +230,9 @@ O alvo da 1.0 é a **estação Arch Linux x86_64 / Wayland do autor, com um moni
 - [Integração com o protocolo greetd — 0.7](docs/GREETD_PROTOCOL_0.7.md)
 - [Harness Wayland isolado — 0.6](docs/ISOLATED_GREETER_HARNESS_0.6.md)
 - [Arquitetura de autenticação e lançamento — 0.5](docs/REAL_LOGIN_ARCHITECTURE_0.5.md)
-- [Sistema visual](DESIGN.md), [revisão visual](docs/ART_DIRECTION_REVIEW.md) e [referências](docs/REFERENCE_NOTES.md)
+- [Sistema visual "relógio janela"](DESIGN.md)
 
-Os relatórios numerados preservam o contexto de cada etapa do desenvolvimento. Para recuperar versões anteriores, use o histórico Git; os snapshots locais em `backups/` não são distribuídos.
+Os relatórios numerados preservam o contexto de cada etapa do desenvolvimento e descrevem o visual da época (o planeta orbital com shader, substituído pelo "relógio janela"); a arquitetura de autenticação e lançamento que eles documentam continua valendo. Para recuperar versões anteriores, use o histórico Git; os snapshots locais em `backups/` não são distribuídos.
 
 ## Verificação e artefatos da release
 
@@ -250,11 +255,12 @@ tags de versão, preservando os artefatos. O harness interativo também precisa
 de KWin; os testes automatizados de protocolo usam Cage headless e dispensam
 um desktop. AUR e outras distribuições ficam fora deste fluxo de release.
 
-- [Notas e resultados da versão 1.0](CHANGELOG.md)
+- [Notas de versão](CHANGELOG.md)
 - [Matriz de compatibilidade e configuração de monitor/teclado](docs/COMPATIBILITY.md)
 - [Atualização do Qt, login em texto e recuperação](docs/UPGRADE_RECOVERY.md)
 
 ## Licença
 
 Código e assets originais sob a [licença MIT](LICENSE).
+A fonte Bricolage Grotesque empacotada segue a SIL Open Font License (`assets/fonts/OFL.txt`).
 Dependências do sistema e fontes mantêm suas próprias licenças.

@@ -29,18 +29,16 @@ FloatingWindow {
     property bool debugMode: false
     property string username: "user"
     property string loginUser: username
-    property string hostname: "Local system"
     property string promptText: "Enter your password"
     property bool responseRequired: false
     property bool echoResponse: false
+    // Provides desktopSession, the session label when no catalog is given.
     property var statusModel: null
     property bool previewShortcutsEnabled: false
     // Keyboard state from KeyboardStatus (shell-level, reads sysfs).
     property bool capsLockOn: false
     property string keyboardLayout: ""
-    property string sessionContextText: "Selected session"
     property string powerUnavailableText: "Unavailable"
-    property string audioUnavailableText: "Audio unavailable"
     property string windowTitle: "UMBRA"
     property var sessionOptions: []
     property int selectedSessionIndex: -1

@@ -1,203 +1,190 @@
 ---
-name: Nocturne — Umbra
-description: Um observatório silencioso para a transição entre tempo e identidade.
+name: UMBRA — Relógio janela
+description: O wallpaper do usuário, desfocado, com o relógio como janela para a imagem nítida.
 colors:
-  black: "#000000"
-  text: "#F2F2F3"
-  secondary: "#A6A6B0"
-  quiet: "#777781"
-  placeholder: "#92929E"
-  lilac: "#A78BFA"
-  purple: "#8B5CF6"
-  graphite: "#111116"
-  menu-active: "#1C1C24"
-  outline: "#34343D"
-  surface-edge: "#292930"
+  accent: "#FFC9B5"
+  accent-ink: "#3A1D14"
+  glass: "rgba(29, 23, 51, 0.62)"
+  glass-hover: "rgba(62, 52, 96, 0.72)"
+  veil: "#1D1733"
+  text: "#FBF6FF"
+  text-soft: "#F3ECFF"
+  placeholder: "#CFC3E3"
+  divider: "rgba(251, 246, 255, 0.20)"
+  error: "#FFB4AB"
+  error-text: "#FFD8D2"
+  pastel-a: "#F6CFDC"
+  pastel-b: "#D6C6F4"
+  pastel-c: "#B8D4F2"
 typography:
-  display:
-    fontFamily: "Noto Sans"
-    fontSize: "88px"
-    fontWeight: 300
-    letterSpacing: "-3px"
-  identity:
-    fontFamily: "Adwaita Sans"
-    fontSize: "37px"
-    fontWeight: 400
-    letterSpacing: "-0.6px"
-  body:
-    fontFamily: "Adwaita Sans"
-    fontSize: "15px"
-    fontWeight: 400
+  clock:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: "330px"
+    fontWeight: 800
+    letterSpacing: "-10px"
   date:
-    fontFamily: "Adwaita Sans"
-    fontSize: "14px"
-    fontWeight: 400
-  label:
-    fontFamily: "Adwaita Sans"
-    fontSize: "12px"
-    fontWeight: 400
-  wordmark:
-    fontFamily: "Adwaita Sans"
-    fontSize: "13px"
+    fontFamily: "Bricolage Grotesque"
+    fontSize: "26px"
     fontWeight: 500
-    letterSpacing: "3.5px"
+  name:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: "18px"
+    fontWeight: 500
+  field:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: "18px"
+    fontWeight: 500
+  message:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: "16px"
+    fontWeight: 500
+  control:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: "16px"
+    fontWeight: 500
 rounded:
-  popover: "10px"
-  tooltip: "5px"
+  pill: "34px"
+  menu: "22px"
+  control: "24px"
 spacing:
-  compact: "10px"
-  label-gap: "12px"
-  surface-inset: "18px"
+  margin-left: "120px"
+  controls-top: "44px"
+  controls-right: "56px"
+  controls-gap: "10px"
+  date-gap: "30px"
+  pill-gap: "26px"
 components:
-  icon-button:
-    width: "40px"
-    height: "40px"
-  icon-button-hover:
-    backgroundColor: "{colors.graphite}"
-  popover:
-    backgroundColor: "{colors.graphite}"
-    rounded: "{rounded.popover}"
-    padding: "{spacing.surface-inset}"
-  password:
-    height: "60px"
-    textColor: "{colors.text}"
-    typography: "{typography.body}"
+  login-pill:
+    width: "560px"
+    height: "68px"
+    backgroundColor: "{colors.glass}"
+    rounded: "{rounded.pill}"
+  avatar:
+    size: "48px"
+    backgroundColor: "{colors.accent}"
+  submit-button:
+    size: "48px"
+    backgroundColor: "{colors.accent}"
+  glass-button:
+    height: "48px"
+    backgroundColor: "{colors.glass}"
+  menu:
+    width: "240px"
+    itemHeight: "44px"
+    backgroundColor: "{colors.glass}"
+    rounded: "{rounded.menu}"
 ---
 
-# Design System: Nocturne — Umbra
+# Sistema visual: UMBRA — Relógio janela
 
-## Overview
+## Visão geral
 
-**Creative North Star: "Um observatório silencioso"**
+**Ideia central: "o relógio é uma janela".** A tela inteira é o wallpaper do usuário, desfocado e coberto por um véu violeta escuro. Só os números do relógio deixam ver a mesma imagem nítida. Data, pílula de login e controles flutuam sobre esse vidro, sem cartão nem painel.
 
-O Nocturne usa preto como espaço, um corpo celeste quase apagado como presença e matéria orbital prateada/violeta como luz. A interface tem densidade baixa, tipografia legível e movimento amortecido. O gesto recorrente é a abertura: a marca deixa o preto atravessar duas crescentes; o campo de senha deixa os pontos flutuarem sem uma caixa.
+O design veio do tema SDDM "relógio janela" e substituiu o visual orbital anterior (planeta com shader GLSL). O contrato de estados continua: repouso, despertar, autenticação, falha e sucesso. No sucesso, a interface sai, o relógio cresce e o véu se dissolve até restar o wallpaper nítido, que é também o primeiro frame da sessão (ver `handoff/`).
 
-A direção substitui o visual anterior com autorização explícita do usuário. O contrato continua: tempo e identidade compartilham uma coluna; tensão gravitacional precede a identidade; a senha surge em seguida; no sucesso, matéria converge e a luz fecha. O shader procedural e as capturas reais de QML são a autoridade visual. Não há imagem conceitual usada como substituto da implementação.
+Os tokens ficam em `components/theme/Theme.qml`; este documento explica o porquê deles. As medidas valem para uma tela de 1080 linhas, e cada componente multiplica pelo fator `s = max(0.5, altura / 1080)`.
 
-**Key Characteristics:**
+**Características:**
 
-- Preto AMOLED com luz orbital localizada.
-- Hierarquia editorial e interface em sentence case.
-- Marca e ícones vetoriais originais, com geometria consistente.
-- Movimento amortecido com foco imediato e revelação escalonada.
+- O wallpaper é o conteúdo; a interface é vidro sobre ele.
+- Um único acento quente (pêssego) para avatar, botão, foco e cursor.
+- Pílulas e círculos; nenhum canto vivo.
+- Uma família tipográfica, Bricolage Grotesque, em dois pesos.
+- Movimento só quando algo muda; a cena em repouso não redesenha.
 
-O exercício de forma usou o seed **c9abc37a**. O brief explícito Umbra / singularity planet governou a escolha; alternativas de catálogo incompatíveis com a paleta, o espaço cinematográfico e a interface esparsa foram descartadas. A disciplina aproveitada foi a consistência geométrica dos pequenos ícones. A produção é código QML, GLSL e SVG; não existe dependência raster ou Blender no runtime.
+## Cena (`ClockWindowScene.qml`)
 
-## Colors
+1. **Camada nítida:** o wallpaper em `PreserveAspectCrop`, decodificado na largura da tela.
+2. **Camada de véu:** uma cópia reduzida (`blurSourceWidth` = 480 px) passa por `MultiEffect` com blur máximo (`blurMax` 64, cerca de 30 px na tela), recebe o véu `#1D1733` a 60% e um grão em mosaico a 6%. O conjunto é renderizado uma vez em layer.
+3. **Máscara:** o texto `HH:mm`, invisível, em layer. Um `MultiEffect` aplica a camada de véu com a máscara invertida: onde há dígito, aparece a camada nítida.
 
-Preto, grafite e cinzas frios sustentam uma única família de acento violeta.
+O blur é calculado uma vez. Durante a saída, só a passada de máscara roda de novo (o relógio escala e o véu perde opacidade). O relógio só atualiza na virada do minuto.
 
-### Primary
+**Sem wallpaper:** um gradiente horizontal pastel (`pastel-a` → `pastel-b` → `pastel-c`) ocupa o lugar da imagem nas duas camadas e no frame final.
 
-- **Lilac:** foco, feedback de falha e a segunda crescente da marca.
-- **Purple:** referência cromática da matéria no shader; sua constante GLSL é uma aproximação normalizada da paleta. O shader mistura essa cor com prata violeta e iluminação calculada, sem preencher o fundo.
+**A regra do grão.** O grão não é textura decorativa: ele faz dithering do gradiente do blur em superfícies de 16 bits (RGB565), onde haveria faixas.
 
-### Neutral
+## Cores
 
-- **Black:** fundo integral e destino do sucesso.
-- **Text:** relógio e identidade do usuário.
-- **Secondary:** data, greeting, ícones e sessão.
-- **Quiet:** hostname e hints secundários.
-- **Placeholder:** convite idle e texto do campo vazio.
-- **Graphite:** hover e superfícies dos popovers.
-- **Outline:** separador e foco inativo; **surface-edge** delimita os popovers.
+- **Accent (`#FFC9B5`):** avatar, botão de entrar, contorno de foco da pílula, cursor e foco dos botões de vidro. É a única cor saturada da interface.
+- **Accent ink (`#3A1D14`):** inicial do avatar sobre o acento. (No QML chama-se `accentInk`, porque nomes `on<Algo>` viram handlers de sinal.)
+- **Glass / glass hover:** fundo da pílula, dos controles e dos menus; o hover clareia e fica mais opaco.
+- **Veil (`#1D1733` a 60%):** escurece o wallpaper desfocado para o texto claro ter contraste em qualquer imagem.
+- **Text / text soft:** nome, campo e controles; a data usa o tom suave.
+- **Placeholder:** "Senha"/"Password", legendas de menu e avisos neutros (Caps Lock).
+- **Error / error text:** contorno da pílula na falha e a mensagem de erro, sempre acompanhados de texto, nunca só cor.
 
-**The Reserved Light Rule.** O acento acompanha foco, matéria e feedback; fundos grandes permanecem pretos ou grafite.
+**A regra da luz reservada.** O acento marca o que é acionável ou está em foco. Fundos grandes são sempre a imagem do usuário ou vidro.
 
-## Typography
+## Tipografia
 
-**Display Font:** Noto Sans Light, exclusivamente para o relógio.
+**Bricolage Grotesque** (OFL), empacotada em `assets/fonts/` e carregada por `FontLoader`. Se o arquivo faltar, o Qt cai em `sans-serif`.
 
-**Body Font:** Adwaita Sans, em pesos normal e medium.
-
-**Label/Mono Font:** Adwaita Mono somente no modo de debug. As fontes são instaladas no sistema; o projeto não as distribui. Não há fallback nomeado no QML: Qt resolve ausência de uma família.
-
-As medidas dos tokens são pixels lógicos na escala base. Tamanhos, tracking e grande parte dos espaços multiplicam `uiScale`; a altura de linha continua a métrica nativa da fonte.
-
-### Hierarchy
-
-- **Display:** numerais abertos e leves; horário em `HH:mm`.
-- **Identity:** nome real/selecionado pelo ambiente, com elisão à direita.
-- **Body:** greeting e campo de senha, sem uppercase.
-- **Date:** data local e título do popover de sessão.
-- **Label:** hints e identificação de sistema.
-- **Wordmark:** token da identidade visual; a tela de login não exibe a marca no topo.
-
-Os convites idle e as linhas de power usam o tamanho da wordmark sem seu peso/tracking. Notas dos popovers atualmente usam 11 px; debug usa 10 px. São exceções observadas, não um novo padrão de texto funcional pequeno. O tooltip mantém 12 px sem multiplicar a escala.
-
-**The Shared Column Rule.** O relógio desaparece antes de a identidade ocupar sua coluna; a troca não sobrepõe as duas hierarquias.
+- **Relógio:** ExtraBold (800), 330 px, tracking −10 px, `HH:mm`, renderizado com `CurveRendering` para a máscara ficar limpa ao crescer 2,4×.
+- **Data:** Medium (500), 26 px, 30 px abaixo da linha de base do relógio. Em pt-BR: "Terça-feira, 15 de dezembro"; em inglês: "Tuesday, 15 December".
+- **Nome, campo:** Medium, 18 px. O nome é cortado com reticências acima de 150 px.
+- **Mensagens e controles:** Medium, 16 px.
+- **Debug:** Adwaita Mono 10 px, só com `NOCTURNE_DEBUG=1`.
 
 ## Layout
 
-A composição implementada tem coluna editorial à esquerda, fenômeno à direita e dois pequenos grupos de controles no rodapé. O topo permanece livre, sem símbolo ou texto NOCTURNE. Não há painel envolvendo a autenticação nem linha contínua de status.
+- Coluna à esquerda, margem de 120 px. A linha de base do relógio fica em 770 px (de 1080).
+- Data logo abaixo do relógio; pílula 26 px abaixo da data; mensagem da pílula embaixo dela, numa área fixa de 44 px (o layout não pula quando a mensagem aparece).
+- Controles no canto superior direito: 44 px do topo, 56 px da direita, 10 px entre eles.
+- Avisos administrativos (sem usuários, sem sessões, módulo de apresentação ausente) aparecem no rodapé, na cor de erro.
 
-- `uiScale = clamp(height / 900, 1, 1.35)`.
-- Margem lateral: `clamp(width × 0.075, 42, 220)`.
-- Coluna: `min(width × 0.27, 340 × uiScale)`; origem vertical em 35% da altura.
-- Hero: largura `min(width × 0.74, height × 1.85)`, altura 84%; centro em 64% da largura e 51% da altura. Os anéis ficam inteiros dentro do quadro em todas as proporções.
-- Acima de aspect ratio 2.1, o centro horizontal do hero passa a 65%.
-- Abaixo de aspect ratio 1.45, hero em cima, coluna a 58,5% da altura, largura limitada por margens e `380 × uiScale`; hero com largura de 115% e altura de 66%, centro em 58%/33%.
-- Rodapé: controles de 40 unidades e afastamento inferior de 28 unidades, ambos escalados.
+O layout escala só pela altura. Em telas ultralargas, o relógio continua à esquerda e o resto do wallpaper fica livre.
 
-Estas fórmulas descrevem esta tela; não obrigam outras superfícies Nocturne a copiar a mesma composição. As capturas em quatro resoluções são evidência de renderização virtual do Qt, não testes físicos de quatro monitores.
+## Componentes
 
-## Elevation & Depth
+### Pílula de login (`LoginPill.qml`)
 
-A UI usa camadas tonais e nenhum efeito de sombra ou blur. No hero, a esfera analítica possui normal, superfície escura, rim light fino e sombra sobre planos orbitais inclinados. A comparação de profundidade oculta os trechos posteriores dos anéis; estratos radiais, poeira e uma segunda inclinação criam matéria. O movimento lento altera rotação e iluminação; a aproximação é uma transformação procedural sutil, sem câmera 3D ou mesh.
+560 × 68 px, raio 34, vidro. Da esquerda para a direita: avatar de 48 px (foto do AccountsService recortada em círculo, ou a inicial sobre o acento), nome, divisor, campo e botão circular de 48 px com a seta.
 
-**The Quiet Surface Rule.** Profundidade vem do fenômeno e da oclusão. Controles usam camadas tonais e contornos finos, sem sombras ou blur decorativos.
+- **Foco:** contorno de 2 px no acento. **Erro:** contorno na cor de erro.
+- **Campo:** pontos `•` com espaçamento de 1,5 px; quando o PAM pede uma resposta visível (OTP), o texto aparece normal. Máximo de 256 caracteres.
+- **Cursor próprio:** fica aceso enquanto se digita e volta a piscar 500 ms depois, num ciclo de 1 s com fade. Com movimento reduzido, fica aceso.
+- **Botão:** fica a 55% de opacidade com o campo vazio. Em repouso, um clique só desperta a tela.
+- **Usuários:** com mais de um usuário, clicar no nome em repouso passa para o próximo.
 
-## Shapes
+### Controles do canto (`TopControls.qml`, `GlassButton.qml`, `GlassMenu.qml`)
 
-O símbolo usa duas crescentes opostas, afiladas e separadas por preto, em uma prancheta vetorial de 40 unidades. Ícones têm prancheta de 24 unidades, traço de 1.5 unidades e terminais/arremates arredondados. São paths SVG, não glifos de fonte.
+- **Layout do teclado:** pílula só de leitura com o primeiro layout do XKB (o Cage não troca de grupo pelo greeter).
+- **Sessão:** botão com o nome da sessão e uma seta que gira ao abrir. Com uma sessão só, não abre menu.
+- **Energia:** botão circular. O menu tem suspender, reiniciar e desligar; sem permissão, os itens ficam a 45% e uma legenda explica o motivo.
+- **Menus:** vidro, raio 22, itens de 44 px. Setas e `Home`/`End` movem o destaque, `Enter`/`Espaço` escolhem, `Esc` fecha e devolve o foco ao botão, `Tab` fecha e segue. Só um menu fica aberto por vez; os dois fecham quando a autenticação começa.
+- **Ícones:** SVGs próprios em `assets/icons/relogio/`, com traço arredondado, 20 px.
 
-Controles compactos são circulares. Popovers usam o raio de superfície, tooltips usam o raio menor, e a senha usa pontos circulares. A linha de foco é curta; não desenha a largura total de um formulário.
+## Movimento
 
-## Components
+| Momento | O que acontece | Duração |
+| --- | --- | --- |
+| Hover, mudança de contorno | Cor interpola | 140 ms |
+| Menu abre/fecha | Opacidade + 6 px de deslocamento, OutCubic | 160 ms |
+| Espera do PAM | A seta do botão pulsa entre 35% e 100% | 420 ms por meia volta |
+| Falha | A pílula treme com amplitude decrescente (14 px) e os pontos guardados somem | 450 ms |
+| Sucesso: interface | Pílula, data e controles somem e descem 14 px, OutCubic | 300 ms |
+| Sucesso: relógio | Cresce 2,4× a partir do centro dos dígitos, `cubic-bezier(.7, 0, .2, 1)` | 1300 ms |
+| Sucesso: véu | Começa aos 350 ms e some em InOutSine | 900 ms |
+| Reiniciar/desligar | A interface esmaece antes da ação; volta se a máquina continuar ligada após 8 s | 950 ms |
 
-### Icon buttons
+**Movimento reduzido** (`NOCTURNE_REDUCED_MOTION=1`): sem zoom do relógio, véu em 400 ms e cursor sem piscar.
 
-Alvo circular de 40 unidades, ícone de 19 unidades. O submit amplia o alvo a 44 unidades. Em hover/foco aparece grafite; o foco ganha contorno lilás de 1 px. A imagem contrai a 0.92 durante o clique, com resposta de 160 ms OutCubic. A opacidade da superfície usa 160 ms. Indicadores de rede/áudio/bateria usam o mesmo desenho, mas sem ação nem foco por Tab.
+**A regra do frame final.** Quando a saída termina, uma camada opaca e imutável (wallpaper nítido, ou o gradiente) cobre tudo e esconde o ponteiro. É esse frame que o `SessionLaunchGate` espera ver apresentado antes de pedir a sessão ao greetd; nada de frames anteriores pode aparecer por baixo.
 
-### Password
+## Faça e não faça
 
-Pontos de 5 unidades, espaçamento de 10 unidades, corte pela largura disponível. O TextInput nativo mantém teclado, acessibilidade e proteção de senha, enquanto a representação gráfica evita a caixa convencional. O último ponto responde com escala máxima 1.16; não há flash. Linha de foco cresce de 18 para 42 unidades em 240 ms OutCubic. Enter envia a resposta ao backend ativo; Escape cancela e retorna ao idle. Somente no preview, Ctrl+Enter aciona o sucesso simulado. O segredo não vira texto de debug.
+**Faça:**
 
-### Session and system status
+- Leia cores, tamanhos e durações de `Theme`; não repita literais nos componentes.
+- Mantenha todo texto de interface em `Strings`, em inglês e pt-BR.
+- Mostre mensagens do PAM, nomes de usuário e de sessão exatamente como chegam.
+- Garanta foco visível em tudo que é acionável pelo teclado.
 
-Hostname e sessão ficam à esquerda; rede, áudio, bateria quando presente e power ficam à direita. Os ícones de rede e áudio permanecem visíveis mesmo sem serviço disponível. Tooltips distinguem estado desconhecido, conexão e volume; indisponibilidade não é mostrada como volume zero ou áudio silenciado. Na produção, a rede é observada pelo NetworkManager no barramento do sistema; o áudio informa indisponibilidade antes do login, sem acessar o PipeWire de outro usuário. Na produção, a sessão vem do catálogo administrativo e o menu de energia executa ações reais. No preview, a sessão mostra o ambiente atual e as ações de energia ficam desativadas. Popovers têm grafite, contorno fino e 18 unidades de inset, com fade de 240 ms OutCubic e deslocamento vinculado de 10 px. Os menus aceitam setas, Home/End e Enter/Espaço; foco tem contorno lilás e superfície `menu-active`. Escape devolve o foco ao botão de origem; Tab fecha e avança. Não há cartões de widgets independentes.
+**Não faça:**
 
-### Clock / authentication exchange
-
-A tensão do hero começa no wake. O controlador espera 40 ms e anima `authReveal` por 660 ms OutCubic. O relógio chega a opacidade zero em reveal 0.32; identidade inicia em 0.36, campo em 0.50 e hint em 0.68. O relógio sobe até 18 unidades e reduz escala até 0.975. Identidade, campo e hint têm deslocamentos pequenos, vinculados à mesma revelação. O foco é imediato, independentemente da visibilidade.
-
-### Cosmic state response
-
-- **Idle:** órbita perceptível (anéis ~0,06 rad/s), oscilação leve do plano, breathing de ±3% e estrelas cintilando.
-- **Wake:** tensão sobe por 160 ms e se dissipa em 640 ms; hero lidera o texto; fase Auth em 340 ms.
-- **Auth:** digitação decai em 280 ms OutCubic e desloca minimamente a geometria; cada ponto da senha entra em 150 ms.
-- **Authenticating:** tensão anima em 360 ms OutCubic; a órbita desacelera para 0,85× e um arco prateado discreto percorre o anel (~3 s por volta). Os pontos da senha ficam visíveis a 45% enquanto o PAM responde.
-- **Failure:** uma única onda lilás atravessa os anéis de dentro para fora em 700 ms InOutSine; a velocidade da órbita recua 1 → 0,6 → 1,4 → 1 na mesma progressão, sem alterar a textura. Os pontos tremem ±6 unidades (2,5 oscilações, 300 ms) e somem em 180 ms; a linha de foco volta a #34343D. "Couldn't sign in. Try again." fica até a próxima tecla. O teclado aceita digitação durante toda a fase.
-- **Success:** 950 ms InOutCubic; os anéis contraem, a esfera cresce e a luz se apaga. UI some no primeiro terço de progressão. O shader para ao atingir preto.
-- **Power:** Reiniciar e Desligar reutilizam o colapso do sucesso (950 ms InOutCubic) antes de pedir a ação; Suspender não colapsa. Se a máquina continuar ativa após 8 s, a cena volta em 460 ms.
-- **Return to idle:** reveal e sucesso retornam em 460 ms InOutCubic; tensão em 360 ms OutSine.
-
-O tempo do shader avança por `FrameAnimation`, em sincronia com o vsync; o passo é limitado a 50 ms. Em Idle o hero é redesenhado a ~30 fps; nos demais estados, na taxa do monitor. `NOCTURNE_REDUCED_MOTION=1` congela a órbita e mantém as transições de estado. A camada extra de captura só existe com `NOCTURNE_CAPTURE_DIR`.
-
-## Do's and Don'ts
-
-### Do:
-
-- Do manter a coluna editorial alinhada à identidade da máquina no rodapé.
-- Do usar o foco lilás e o alvo circular dos controles existentes.
-- Do revelar identidade, senha e hint na sequência do controlador, preservando o foco imediato.
-- Do verificar as mudanças em capturas reais do QML em cada proporção suportada.
-
-### Don't:
-
-- Don't introduzir cyan, azul brilhante, amarelo ou RGB na identidade.
-- Don't transformar roxo em preenchimento de tela, brilho por tecla ou flash de falha.
-- Don't promover texto de debug ou monospace a linguagem da interface normal.
-- Don't copiar o símbolo ou os assets de terceiros; manter a família vetorial própria.
-
-As amostras HTML/CSS do sidecar são ilustrações isoladas para o painel da ferramenta, traduzidas do QML. Elas não são código de produção nem implementam o shader ou a máquina de estados. Ramps de cor são amostras sintéticas para inspeção, não uma paleta runtime adicional.
+- Não coloque cartões ou painéis opacos sobre o wallpaper.
+- Não use o acento como fundo grande.
+- Não comunique erro só com cor.
+- Não anime nada em repouso: a cena parada não deve gerar frames.

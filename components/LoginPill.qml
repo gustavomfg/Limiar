@@ -153,6 +153,7 @@ FocusScope {
         // ---------- name ----------
         Text {
             id: nameLabel
+            objectName: "nameLabel"
             anchors.left: avatarCircle.right
             anchors.leftMargin: 14 * root.s
             anchors.verticalCenter: parent.verticalCenter
@@ -294,6 +295,7 @@ FocusScope {
         // ---------- sign in ----------
         Rectangle {
             id: submitButton
+            objectName: "submitButton"
             anchors.right: parent.right
             anchors.rightMargin: Theme.pillInset * root.s
             anchors.verticalCenter: parent.verticalCenter
