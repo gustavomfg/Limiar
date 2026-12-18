@@ -1,5 +1,7 @@
 # UMBRA 0.6 — isolated greeter harness
 
+> **Nota visual (dezembro de 2026):** este relatório é anterior ao design "relógio janela". Menções ao planeta orbital, ao shader `pulse.frag`/QSB, a `CosmicScene`, `AuthPanel` ou ao frame final preto descrevem a interface antiga; veja o [DESIGN.md](../DESIGN.md). O comportamento de autenticação, catálogo e launch gate continua valendo.
+
 **Estado:** experimento local com autenticação falsa. Nenhuma unit, arquivo PAM, pacote, VT, sessão ou configuração de login do host foi alterada.
 
 **Base:** [arquitetura 0.5](REAL_LOGIN_ARCHITECTURE_0.5.md).

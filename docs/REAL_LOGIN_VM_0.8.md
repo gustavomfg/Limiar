@@ -1,5 +1,7 @@
 # UMBRA 0.8 — Real Login Integration in VM
 
+> **Visual note (December 2026):** this report predates the "relógio janela" design. Mentions of the orbital planet, `pulse.frag`/QSB shader, `CosmicScene`, `AuthPanel` or the black final frame describe the earlier interface; see [DESIGN.md](../DESIGN.md). The authentication, catalog and launch-gate behaviour still applies.
+
 > 0.9 replaced the hand installer (`scripts/stage-vm-greeter.sh`) and the
 > fixed VM policy with the package and `vm/install-package-in-guest.sh`; see
 > [INSTALL_0.9.md](INSTALL_0.9.md). This report keeps the 0.8 record.
