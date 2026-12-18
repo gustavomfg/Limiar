@@ -2,9 +2,12 @@
 set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-qml_linter="$(command -v qmllint || true)"
-if [[ -z "$qml_linter" && -x /usr/lib/qt6/bin/qmllint ]]; then
+# Prefer Qt 6's linter: /usr/bin/qmllint may be Qt 5's (qt5-declarative).
+qml_linter=""
+if [[ -x /usr/lib/qt6/bin/qmllint ]]; then
     qml_linter=/usr/lib/qt6/bin/qmllint
+else
+    qml_linter="$(command -v qmllint6 || command -v qmllint || true)"
 fi
 if [[ -z "$qml_linter" ]]; then
     printf 'Qt qmllint is required.\n' >&2
