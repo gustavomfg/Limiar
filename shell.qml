@@ -31,11 +31,9 @@ ShellRoot {
         captureDir: Quickshell.env("NOCTURNE_CAPTURE_DIR") || ""
         debugMode: Quickshell.env("NOCTURNE_DEBUG") === "1"
         username: Quickshell.env("NOCTURNE_USER_NAME") || Quickshell.env("USER") || "user"
-        hostname: Quickshell.env("HOSTNAME") || Quickshell.env("HOST") || "Local system"
         promptText: boundary.promptText
         responseRequired: boundary.responseRequired
         echoResponse: boundary.echoResponse
-        sessionContextText: "Current session · preview"
         powerUnavailableText: Strings.pt ? "Indisponível no preview" : "Unavailable in preview"
         windowTitle: "UMBRA · Preview"
         statusModel: liveStatus

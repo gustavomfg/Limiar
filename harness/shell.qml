@@ -28,13 +28,11 @@ ShellRoot {
         id: greeter
         username: fixture.displayName
         loginUser: fixture.userId
-        hostname: fixture.hostname
         statusModel: fixture
         promptText: boundary.promptText
         responseRequired: boundary.responseRequired
         echoResponse: boundary.echoResponse
         previewShortcutsEnabled: false
-        sessionContextText: "Selected session · mock"
         powerUnavailableText: "Unavailable in isolated harness"
         windowTitle: "UMBRA · Isolated"
     }
