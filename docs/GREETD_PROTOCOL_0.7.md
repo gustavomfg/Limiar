@@ -1,5 +1,7 @@
 # Greetd protocol integration 0.7
 
+> **Visual note (December 2026):** this report predates the "relógio janela" design. Mentions of the orbital planet, `pulse.frag`/QSB shader, `CosmicScene`, `AuthPanel` or the black final frame describe the earlier interface; see [DESIGN.md](../DESIGN.md). The authentication, catalog and launch-gate behaviour still applies.
+
 ## Scope and result
 
 Nocturne 0.7 adds an authentication adapter for the installed

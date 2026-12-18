@@ -1,5 +1,7 @@
 # UMBRA 0.5 — descoberta da arquitetura de login real
 
+> **Nota visual (dezembro de 2026):** este relatório é anterior ao design "relógio janela". Menções ao planeta orbital, ao shader `pulse.frag`/QSB, a `CosmicScene`, `AuthPanel` ou ao frame final preto descrevem a interface antiga; veja o [DESIGN.md](../DESIGN.md). O comportamento de autenticação, catálogo e launch gate continua valendo.
+
 **Estado:** investigação e proposta; nenhuma integração foi implementada.
 
 **Máquina observada:** CachyOS, 27 de setembro de 2026.
