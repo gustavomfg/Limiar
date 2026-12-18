@@ -2,10 +2,26 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import "greeter-model.js" as Model
+import "theme"
 
+// "Relógio janela": the wallpaper, blurred and darkened, fills the screen;
+// only the clock digits show it sharp. Date, login pill and controls float
+// on the glass, with no card.
+//
+// On SUCCESS: pill, date and controls fade and sink 14 px (300 ms); the clock
+// grows 2.4x (1.3 s, cubic-bezier(.7,0,.2,1)) while the blurred veil fades
+// (900 ms from 350 ms). The screen is then the sharp wallpaper, and that is
+// the opaque frame the launch gate holds (`blackHold`) before greetd starts
+// the session. Hyprland's first frame paints the same wallpaper.
 FloatingWindow {
     id: window
-    readonly property var primaryScreen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+    property string preferredOutput: Quickshell.env("NOCTURNE_OUTPUT") || ""
+    readonly property var primaryScreen: Model.selectScreen(Quickshell.screens, preferredOutput)
+    onPrimaryScreenChanged: {
+        if (primaryScreen)
+            console.info("nocturne-display: " + primaryScreen.name + " outputs=" + Quickshell.screens.length
+                         + " scale=" + primaryScreen.devicePixelRatio);
+    }
     property bool windowedPreview: false
     property int requestedWidth: 1280
     property int requestedHeight: 720
@@ -13,15 +29,17 @@ FloatingWindow {
     property bool debugMode: false
     property string username: "user"
     property string loginUser: username
-    property string hostname: "Local system"
     property string promptText: "Enter your password"
     property bool responseRequired: false
     property bool echoResponse: false
+    // Provides desktopSession, the session label when no catalog is given.
     property var statusModel: null
     property bool previewShortcutsEnabled: false
-    property string sessionContextText: "Selected session"
+    // Keyboard state from KeyboardStatus (shell-level, reads sysfs).
+    property bool capsLockOn: false
+    property string keyboardLayout: ""
     property string powerUnavailableText: "Unavailable"
-    property string windowTitle: "Nocturne Umbra"
+    property string windowTitle: "UMBRA"
     property var sessionOptions: []
     property int selectedSessionIndex: -1
     property var userOptions: []
@@ -29,13 +47,63 @@ FloatingWindow {
     property bool powerActionsEnabled: false
     // Administrative notice (no sessions, no users, launch module missing).
     property string noticeText: ""
+    // Wallpaper file (absolute path). Empty or unreadable: pastel gradient.
+    property string wallpaper: ""
+    // AccountsService avatar of the selected user; missing: the initial.
+    property string avatarDirectory: "/var/lib/AccountsService/icons"
     signal sessionChosen(int index)
     signal userChosen(int index)
     signal powerActionRequested(string action)
+
+    // Restart / shut down fade the interface before the action runs.
+    property real powerProgress: 0
+    property string pendingPowerAction: ""
+    readonly property bool powerTransitionActive: powerTransition.running || powerProgress > 0
+    // `preview` plays the motion without the action being allowed (captures).
+    function beginPowerTransition(action, preview) {
+        if (action === "suspend") {
+            // Suspend returns to this screen; no fade.
+            powerActionRequested(action);
+            return;
+        }
+        if (powerTransitionActive || (!powerActionsEnabled && !preview))
+            return;
+        topControls.dismissMenus();
+        pendingPowerAction = action;
+        powerTransition.restart();
+    }
+    NumberAnimation {
+        id: powerTransition
+        target: window
+        property: "powerProgress"
+        from: 0
+        to: 1
+        duration: Theme.powerFadeDuration
+        easing.type: Easing.InOutCubic
+        onFinished: {
+            window.powerActionRequested(window.pendingPowerAction);
+            powerRecovery.restart();
+        }
+    }
+    // If the machine is still here (action refused or failed), come back.
+    Timer {
+        id: powerRecovery
+        interval: 8000
+        onTriggered: powerReturn.restart()
+    }
+    NumberAnimation {
+        id: powerReturn
+        target: window
+        property: "powerProgress"
+        to: 0
+        duration: 460
+        easing.type: Easing.InOutCubic
+    }
+
     readonly property alias controller: greeterController
     readonly property alias captureTarget: canvas
-    readonly property alias authPanel: loginPanel
-    readonly property alias chrome: systemChrome
+    readonly property alias authPanel: loginPill
+    readonly property alias chrome: topControls
     // The QQuickWindow behind this Quickshell window; the launch gate attaches
     // presentation feedback to its wl_surface.
     readonly property var presentationWindow: canvas.Window.window
@@ -44,36 +112,80 @@ FloatingWindow {
     implicitHeight: windowedPreview ? requestedHeight : (primaryScreen ? primaryScreen.height : 1080)
     screen: primaryScreen
     fullscreen: !windowedPreview
-    color: "#000000"
+    color: Theme.black
     title: window.windowTitle
-    property real shaderTime: 0
-    readonly property real uiScale: Math.max(1, Math.min(1.35, canvas.height / 900))
-    readonly property real edgeMargin: Math.max(42, Math.min(canvas.width * .075, 220))
-    function successPresence(start, end, progress) {
-        const t = Math.max(0, Math.min(1, (progress - start) / (end - start)));
-        const smooth = t * t * (3 - 2 * t);
-        return 1 - smooth;
+    // Skips the clock zoom; the veil still fades into the wallpaper.
+    property bool reducedMotion: false
+
+    readonly property string wallpaperUrl: wallpaper.length > 0 ? (wallpaper.indexOf("://") > 0 ? wallpaper : "file://" + wallpaper) : ""
+
+    // ---------- exit transition (SUCCESS) ----------
+    property real exitUi: 1          // pill, date, controls
+    property real exitShift: 0
+    property real clockZoom: 1
+    property real veilAmount: 1
+    property bool exitDone: false
+    readonly property real uiPresence: exitUi * (1 - powerProgress)
+
+    function resetExit() {
+        exitTimeline.stop();
+        exitUi = 1;
+        exitShift = 0;
+        clockZoom = 1;
+        veilAmount = 1;
+        exitDone = false;
     }
+    ParallelAnimation {
+        id: exitTimeline
+        NumberAnimation {
+            target: window; property: "exitUi"; to: 0
+            duration: Theme.exitDuration; easing.type: Theme.exitEasing
+        }
+        NumberAnimation {
+            target: window; property: "exitShift"; to: Theme.exitShift
+            duration: Theme.exitDuration; easing.type: Theme.exitEasing
+        }
+        NumberAnimation {
+            target: window; property: "clockZoom"; to: window.reducedMotion ? 1 : Theme.zoomScale
+            duration: window.reducedMotion ? 1 : Theme.zoomDuration
+            easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.zoomCurve
+        }
+        SequentialAnimation {
+            PauseAnimation { duration: window.reducedMotion ? 0 : Theme.veilDelay }
+            NumberAnimation {
+                target: window; property: "veilAmount"; to: 0
+                duration: window.reducedMotion ? 400 : Theme.veilDuration
+                easing.type: Theme.veilEasing
+            }
+        }
+        onFinished: window.exitDone = true
+    }
+
     GreeterController {
         id: greeterController
     }
+
+
     Item {
         id: canvas
         layer.enabled: window.captureDir.length > 0
         width: window.captureDir ? window.requestedWidth : parent.width
         height: window.captureDir ? window.requestedHeight : parent.height
         focus: true
-        readonly property bool narrow: width / height < 1.45
-        readonly property real leftColumnWidth: Math.min(width * .27, 340 * window.uiScale)
+        readonly property real s: Math.max(.5, height / 1080)
         Component.onCompleted: forceActiveFocus()
         Keys.onPressed: event => {
+            if (window.powerTransitionActive) {
+                event.accepted = true;
+                return;
+            }
             if (window.previewShortcutsEnabled && event.key === Qt.Key_Q && (event.modifiers & Qt.ControlModifier)) {
                 Qt.quit();
                 event.accepted = true;
                 return;
             }
             if (event.key === Qt.Key_Escape) {
-                if (!systemChrome.dismissMenus() && !greeterController.isIdle)
+                if (!topControls.dismissMenus() && !greeterController.isIdle)
                     greeterController.returnToIdle();
                 event.accepted = true;
                 return;
@@ -82,179 +194,145 @@ FloatingWindow {
                 const commandModifier = event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier);
                 // Space only wakes; other printable keys start the response.
                 const initialText = Model.wakeSeedText(event.text, commandModifier !== 0);
-                loginPanel.wakeWithInitialText(initialText);
+                loginPill.wakeWithInitialText(initialText);
                 event.accepted = true;
             }
         }
-        Rectangle {
+
+        ClockWindowScene {
+            id: scene
             anchors.fill: parent
-            color: "#000000"
+            s: canvas.s
+            wallpaperUrl: window.wallpaperUrl
+            zoom: window.clockZoom
+            veilAmount: window.veilAmount
         }
+
         MouseArea {
             anchors.fill: parent
             onClicked: {
-                if (!systemChrome.dismissMenus() && greeterController.isIdle)
+                if (!topControls.dismissMenus() && greeterController.isIdle)
                     greeterController.wake();
                 else if (greeterController.acceptsKeyboardInput)
-                    loginPanel.focusInput();
+                    loginPill.focusInput();
             }
         }
-        CosmicScene {
-            id: cosmicScene
-            width: canvas.narrow ? canvas.width * 1.15 : Math.min(canvas.width * .79, canvas.height * 1.85)
-            height: canvas.height * (canvas.narrow ? .66 : .84)
-            x: canvas.width * (canvas.narrow ? .58 : canvas.width / canvas.height > 2.1 ? .65 : .66) - width / 2
-            y: canvas.height * (canvas.narrow ? .35 : .51) - height / 2
-            time: window.shaderTime
-            authProgress: greeterController.authReveal
-            wakePulse: greeterController.wakeTension
-            typingPulse: greeterController.typingPulse
-            failureProgress: greeterController.failureProgress
-            successProgress: greeterController.successProgress
-            authenticationTension: greeterController.authenticationTension
-        }
-        ElapsedTimer {
-            id: shaderElapsed
-            Component.onCompleted: restart()
-        }
-        Timer {
-            id: shaderClock
-            // Qt Quick Timer intervals are integer milliseconds; elapsed time below keeps motion speed independent of timer jitter.
-            interval: 16
-            repeat: true
-            running: window.visible && greeterController.successProgress < .999
-            onTriggered: {
-                const elapsed = Math.min(shaderElapsed.restart(), .05);
-                window.shaderTime += elapsed * (1 - greeterController.authenticationTension * .82);
-            }
-        }
-        Row {
-            x: window.edgeMargin
-            y: Math.max(36, canvas.height * .065)
-            spacing: 14 * window.uiScale
-            opacity: window.successPresence(.30, .78, greeterController.successProgress)
-            Image {
-                source: "../assets/nocturne-mark.svg"
-                width: 30 * window.uiScale
-                height: width
-                sourceSize: Qt.size(120, 120)
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "NOCTURNE"
-                color: "#F2F2F3"
-                font.family: "Adwaita Sans"
-                font.pixelSize: 13 * window.uiScale
-                font.weight: Font.Medium
-                font.letterSpacing: 3.5 * window.uiScale
-            }
-        }
+
         Item {
-            id: editorial
-            x: window.edgeMargin
-            y: canvas.height * (canvas.narrow ? .63 : .35)
-            width: canvas.narrow ? Math.min(canvas.width - window.edgeMargin * 2, 380 * window.uiScale) : canvas.leftColumnWidth
-            height: 290 * window.uiScale
-            ClockDisplay {
-                width: parent.width
-                height: 160 * window.uiScale
-                scaleFactor: window.uiScale
-                opacity: Math.max(0, 1 - greeterController.authReveal / .32) * (1 - greeterController.successProgress)
-                visible: opacity > .001
-                y: -greeterController.authReveal * 18 * window.uiScale
-                scale: 1 - greeterController.authReveal * .025
-                transformOrigin: Item.Left
+            id: ui
+            anchors.fill: parent
+            opacity: window.uiPresence
+            visible: opacity > .001
+            transform: Translate { y: window.exitShift * canvas.s }
+
+            Text {
+                id: dateLabel
+                x: Theme.marginLeft * canvas.s
+                y: scene.baselineY + Theme.dateGap * canvas.s
+                text: Strings.date(scene.now)
+                color: Theme.textSoft
+                font.family: Theme.textFamily
+                font.weight: Theme.textWeight
+                font.pixelSize: Theme.dateSize * canvas.s
             }
-            Row {
-                y: 200 * window.uiScale
-                spacing: 10 * window.uiScale
-                opacity: Math.max(0, 1 - greeterController.authReveal * 3)
-                visible: opacity > .001
-                Text {
-                    text: "Press a key to enter"
-                    color: "#92929E"
-                    font.family: "Adwaita Sans"
-                    font.pixelSize: 13 * window.uiScale
-                }
-                Image {
-                    source: "../assets/icons/arrow.svg"
-                    width: 16 * window.uiScale
-                    height: width
-                    opacity: .65
-                }
-            }
-            AuthPanel {
-                id: loginPanel
-                width: parent.width
-                height: parent.height
+
+            LoginPill {
+                id: loginPill
+                x: Theme.marginLeft * canvas.s
+                y: dateLabel.y + dateLabel.height + Theme.pillGap * canvas.s
                 controller: greeterController
                 username: window.username
                 loginUser: window.loginUser
+                avatar: window.loginUser.length > 0 && window.avatarDirectory.length > 0 ? window.avatarDirectory + "/" + window.loginUser : ""
+                // Changing users cancels a parked prompt; only from idle.
+                canCycleUser: window.userOptions.length > 1 && greeterController.isIdle
+                onUserCycleRequested: window.userChosen((window.selectedUserIndex + 1) % window.userOptions.length)
                 promptText: window.promptText
                 responseRequired: window.responseRequired
                 echoResponse: window.echoResponse
-                scaleFactor: window.uiScale
-                debugMode: window.debugMode
+                scaleFactor: canvas.s
+                capsLockOn: window.capsLockOn
+                reducedMotion: window.reducedMotion
                 previewShortcutsEnabled: window.previewShortcutsEnabled
-                visible: greeterController.authUiVisible
-                opacity: window.successPresence(.05, .50, greeterController.successProgress)
+            }
+
+            TopControls {
+                id: topControls
+                anchors.top: parent.top
+                anchors.topMargin: Theme.controlsTop * canvas.s
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.controlsRight * canvas.s
+                scaleFactor: canvas.s
+                controller: greeterController
+                keyboardLayout: window.keyboardLayout
+                desktopSession: window.statusModel ? window.statusModel.desktopSession : ""
+                sessionOptions: window.sessionOptions
+                selectedSessionIndex: window.selectedSessionIndex
+                userOptions: window.userOptions
+                selectedUserIndex: window.selectedUserIndex
+                userSelectionEnabled: greeterController.isIdle
+                powerActionsEnabled: window.powerActionsEnabled
+                powerUnavailableText: window.powerUnavailableText
+                onSessionChosen: index => window.sessionChosen(index)
+                onUserChosen: index => window.userChosen(index)
+                onPowerActionRequested: action => window.beginPowerTransition(action, false)
+                enabled: greeterController.phase !== GreeterController.Success
+            }
+
+            Text {
+                objectName: "noticeText"
+                visible: window.noticeText.length > 0
+                x: Theme.marginLeft * canvas.s
+                width: canvas.width - 2 * Theme.marginLeft * canvas.s
+                y: canvas.height - height - 40 * canvas.s
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+                text: window.noticeText
+                color: Theme.errorText
+                font.family: Theme.textFamily
+                font.pixelSize: Theme.messageSize * canvas.s
             }
         }
-        SystemChrome {
-            id: systemChrome
-            anchors.left: parent.left
-            anchors.right: parent.right
-            y: parent.height - height - 28 * window.uiScale
-            height: 40 * window.uiScale
-            leftMargin: window.edgeMargin
-            rightMargin: window.edgeMargin
-            scaleFactor: window.uiScale
-            hostname: window.hostname
-            desktopSession: window.statusModel ? window.statusModel.desktopSession : "Local session"
-            sessionContextText: window.sessionContextText
-            powerUnavailableText: window.powerUnavailableText
-            networkAvailable: window.statusModel ? window.statusModel.networkAvailable : false
-            online: window.statusModel ? window.statusModel.online : false
-            audioAvailable: window.statusModel ? window.statusModel.audioAvailable : false
-            audioMuted: window.statusModel ? window.statusModel.audioMuted : false
-            volumePercent: window.statusModel ? window.statusModel.volumePercent : 0
-            batteryAvailable: window.statusModel ? window.statusModel.batteryAvailable : false
-            batteryPercent: window.statusModel ? window.statusModel.batteryPercent : 0
-            controller: greeterController
-            sessionOptions: window.sessionOptions
-            selectedSessionIndex: window.selectedSessionIndex
-            userOptions: window.userOptions
-            selectedUserIndex: window.selectedUserIndex
-            userSelectionEnabled: greeterController.isIdle
-            powerActionsEnabled: window.powerActionsEnabled
-            onSessionChosen: index => window.sessionChosen(index)
-            onUserChosen: index => window.userChosen(index)
-            onPowerActionRequested: action => window.powerActionRequested(action)
-            opacity: window.successPresence(.30, .78, greeterController.successProgress)
-            enabled: greeterController.phase !== GreeterController.Success
+
+        MouseArea {
+            // Swallow pointer input while the power fade plays.
+            anchors.fill: parent
+            z: 999
+            visible: window.powerTransitionActive
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
         }
-        Text {
-            objectName: "noticeText"
-            visible: window.noticeText.length > 0
-            x: window.edgeMargin
-            width: canvas.width - window.edgeMargin * 2
-            y: systemChrome.y - height - 14 * window.uiScale
-            wrapMode: Text.WordWrap
-            textFormat: Text.PlainText
-            text: window.noticeText
-            color: "#A78BFA"
-            opacity: window.successPresence(.05, .50, greeterController.successProgress)
-            font.family: "Adwaita Sans"
-            font.pixelSize: 12 * window.uiScale
-        }
-        Rectangle {
+
+        Item {
             id: blackHold
-            // Immutable opaque black scene after SUCCESS. Nothing from the
-            // previous frame can show through while the launch gate runs.
+            // Immutable opaque final scene after SUCCESS: the sharp wallpaper
+            // the transition ended on (or the pastel fallback). Nothing from
+            // earlier frames can show through while the launch gate runs.
             anchors.fill: parent
             z: 1000
-            color: "#000000"
-            visible: greeterController.successComplete
+            visible: greeterController.successComplete && window.exitDone
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.black
+            }
+            Rectangle {
+                anchors.fill: parent
+                visible: holdImage.status !== Image.Ready
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: Theme.pastelA }
+                    GradientStop { position: 0.55; color: Theme.pastelB }
+                    GradientStop { position: 1.0; color: Theme.pastelC }
+                }
+            }
+            Image {
+                id: holdImage
+                anchors.fill: parent
+                source: window.wallpaperUrl
+                fillMode: Image.PreserveAspectCrop
+                sourceSize.width: canvas.width
+                asynchronous: false
+            }
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
@@ -262,29 +340,39 @@ FloatingWindow {
                 cursorShape: Qt.BlankCursor
             }
         }
+
         Text {
             visible: window.debugMode
-            x: window.edgeMargin
+            x: 16
             y: parent.height - 16
+            z: 1001
             text: "PREVIEW  ·  " + canvas.width + " × " + canvas.height + "  ·  phase " + greeterController.phase
-            color: "#777781"
-            font.family: "Adwaita Mono"
+            color: Theme.placeholder
+            font.family: Theme.mono
             font.pixelSize: 10
         }
     }
+
     Connections {
         target: greeterController
         function onFocusInputRequested() {
-            loginPanel.focusInput();
+            loginPill.focusInput();
         }
         function onClearInputRequested() {
-            loginPanel.clearInput();
+            loginPill.clearInput();
         }
         function onPhaseChanged() {
-            if (greeterController.phase === GreeterController.Authenticating || greeterController.phase === GreeterController.Success || greeterController.phase === GreeterController.Idle)
+            const phase = greeterController.phase;
+            if (phase === GreeterController.Success) {
+                if (!exitTimeline.running && !window.exitDone)
+                    exitTimeline.restart();
+            } else {
+                window.resetExit();
+            }
+            if (phase === GreeterController.Authenticating || phase === GreeterController.Success || phase === GreeterController.Idle)
                 canvas.forceActiveFocus();
-            else if (greeterController.phase === GreeterController.Failure)
-                loginPanel.focusInput();
+            else if (phase === GreeterController.Failure)
+                loginPill.focusInput();
         }
     }
 }
