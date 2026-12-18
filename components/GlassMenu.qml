@@ -1,7 +1,7 @@
 import QtQuick
 import "theme"
 
-// Glass drop-down list. Arrows move, Enter chooses, Esc closes.
+// Glass drop-down list. Arrows and Home/End move, Enter/Space choose, Esc closes.
 Rectangle {
     id: menu
 
@@ -38,6 +38,10 @@ Rectangle {
 
     Keys.onUpPressed: current = (current + entries.length - 1) % entries.length
     Keys.onDownPressed: current = (current + 1) % entries.length
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Home) { current = 0; event.accepted = true }
+        else if (event.key === Qt.Key_End) { current = Math.max(0, entries.length - 1); event.accepted = true }
+    }
     Keys.onReturnPressed: chosen(current)
     Keys.onEnterPressed: chosen(current)
     Keys.onSpacePressed: chosen(current)
