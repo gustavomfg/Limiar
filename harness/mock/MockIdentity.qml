@@ -11,11 +11,4 @@ Item {
     readonly property var availableSessions: ["hyprland-mock", "plasma-mock"]
     readonly property bool canPowerOff: false
     readonly property bool canReboot: false
-    readonly property bool networkAvailable: false
-    readonly property bool online: false
-    readonly property bool audioAvailable: false
-    readonly property bool audioMuted: false
-    readonly property int volumePercent: 0
-    readonly property bool batteryAvailable: false
-    readonly property int batteryPercent: 0
 }

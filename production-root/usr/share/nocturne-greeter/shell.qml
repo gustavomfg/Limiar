@@ -3,14 +3,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "components"
+import "components/theme"
 
 // Pre-login entrypoint run by greetd (as the `greeter` service identity) from
 // a root-owned install tree. No preview shortcuts, capture, debug overlay,
-// mock backend or live user services are loaded here.
+// mock backend or user-session audio services are loaded here.
 ShellRoot {
     id: root
 
     property var presentationProbe: null
+
+    // NOCTURNE_LANGUAGE (en | pt-BR), else the locale in LANG.
+    function interfaceLanguage() {
+        const chosen = Quickshell.env("NOCTURNE_LANGUAGE") || "";
+        if (chosen === "en" || chosen === "pt-BR")
+            return chosen;
+        return (Quickshell.env("LANG") || "").startsWith("pt") ? "pt-BR" : "en";
+    }
 
     Component.onCompleted: {
         Quickshell.watchFiles = false;
@@ -20,6 +29,8 @@ ShellRoot {
             // Without the probe the launch gate stays blocked.
             console.warn("nocturne-launch: presentation probe unavailable");
         }
+        // After the probe: copy must never stand between login and the gate.
+        Strings.language = root.interfaceLanguage();
     }
 
     Connections {
@@ -50,17 +61,15 @@ ShellRoot {
         sessionCommandPrefix: policy.sessionCommandPrefix
     }
 
-    // Pre-login has no user services: only the selected session is shown.
-    QtObject {
-        id: staticStatus
-        readonly property string desktopSession: catalog.selectedSessionName
-        readonly property bool networkAvailable: false
-        readonly property bool online: false
-        readonly property bool audioAvailable: false
-        readonly property bool audioMuted: false
-        readonly property int volumePercent: 0
-        readonly property bool batteryAvailable: false
-        readonly property int batteryPercent: 0
+    KeyboardStatus {
+        id: keyboard
+        active: greeter.controller.authUiVisible
+        layout: Quickshell.env("XKB_DEFAULT_LAYOUT") || ""
+    }
+
+    GreeterSystemStatus {
+        id: systemStatus
+        desktopSession: catalog.selectedSessionName
     }
 
     GreetdAuthenticator {
@@ -73,14 +82,19 @@ ShellRoot {
         id: greeter
         username: catalog.selectedUserName
         loginUser: catalog.selectedUserId
-        hostname: catalog.hostname
-        statusModel: staticStatus
+        statusModel: systemStatus
         promptText: boundary.promptText
         responseRequired: boundary.responseRequired
         echoResponse: boundary.echoResponse
         previewShortcutsEnabled: false
-        sessionContextText: "Session"
-        powerUnavailableText: "Unavailable"
+        capsLockOn: keyboard.capsLock
+        keyboardLayout: keyboard.layout
+        reducedMotion: Quickshell.env("NOCTURNE_REDUCED_MOTION") === "1"
+        // The greeter user cannot read anyone's home: a copy of the wallpaper
+        // lives in /var/lib/umbra (or UMBRA_WALLPAPER from the environment
+        // file). Missing: pastel gradient.
+        wallpaper: Quickshell.env("UMBRA_WALLPAPER") || "/var/lib/umbra/current"
+        powerUnavailableText: Strings.unavailable
         windowTitle: "UMBRA"
         sessionOptions: catalog.sessions
         selectedSessionIndex: catalog.selectedSessionIndex
@@ -90,7 +104,7 @@ ShellRoot {
         onSessionChosen: index => catalog.selectSession(index)
         onUserChosen: index => catalog.selectUser(index)
         onPowerActionRequested: action => root.runPowerAction(action)
-        noticeText: catalog.users.length === 0 ? "No login users were found." : catalog.sessions.length === 0 ? "No sessions are available. An administrator must run nocturne-greeter-sessions." : root.presentationProbe === null || !root.presentationProbe.available ? "Sign-in is unavailable: the presentation module did not load. Rebuild nocturne-greeter." : ""
+        noticeText: catalog.users.length === 0 ? Strings.noUsers : catalog.sessions.length === 0 ? Strings.noSessions : root.presentationProbe === null || !root.presentationProbe.available ? Strings.presentationMissing : ""
     }
 
     AuthenticatorBridge {
@@ -137,6 +151,15 @@ ShellRoot {
     Connections {
         target: greeter.controller
         function onPhaseChanged() {
+            if (greetd.cancellationPoisoned && greeter.controller.isIdle)
+                restartTimer.restart();
+        }
+    }
+
+    // Changing the user while a prompt is parked cancels it from idle.
+    Connections {
+        target: greetd
+        function onCancellationPoisonedChanged() {
             if (greetd.cancellationPoisoned && greeter.controller.isIdle)
                 restartTimer.restart();
         }

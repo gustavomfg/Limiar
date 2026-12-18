@@ -1,5 +1,7 @@
 # UMBRA 0.9 — Users, sessions, package and host install
 
+> **Visual note (December 2026):** this report predates the "relógio janela" design. Mentions of the orbital planet, `pulse.frag`/QSB shader, `CosmicScene`, `AuthPanel` or the black final frame describe the earlier interface; see [DESIGN.md](../DESIGN.md). The authentication, catalog and launch-gate behaviour still applies.
+
 > Historical 0.9.0 results. For 0.9.1, use [upgrade/recovery](UPGRADE_RECOVERY.md),
 > the [compatibility matrix](COMPATIBILITY.md) and [release notes](../CHANGELOG.md).
 > The new launcher offers agreety if Qt preflight fails; the old limitation

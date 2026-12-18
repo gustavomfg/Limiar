@@ -2,6 +2,30 @@
 
 ## Unreleased — package revision 1.0.0-3
 
+- New "relógio janela" design: the wallpaper blurred under a violet veil, the
+  clock digits as a window onto the sharp image, a glass login pill and
+  layout/session/power controls in the top-right corner. On success the clock
+  grows 2.4× and the veil dissolves; the launch gate now holds the sharp
+  wallpaper (or a pastel gradient) instead of black. Bricolage Grotesque (OFL)
+  is bundled. The orbital shader, its build step and `qt6-shadertools` are gone.
+- Wallpaper from `UMBRA_WALLPAPER` (allowlisted in the environment file) or
+  `/var/lib/umbra/current`.
+- `handoff/`: optional Hyprland/Caelestia hook so the session's first frame is
+  the same sharp wallpaper.
+- The password field's cursor blinks with a fade and holds still while typing.
+- Glass menus accept `Home`/`End` again.
+- Removed leftovers of the previous design: the old icon set and Nocturne
+  mark, the network/audio/battery status models, the eye-peek and greeting
+  strings, the committed `production-root/usr` staging output and the visual
+  reports for 0.4 (motion, art direction, references) with their screenshots.
+- New QML tests for the login pill, the corner menus, the copy and the scene
+  fallback (41 tests in total with the launch gate).
+- `test-greeter.sh` and `lint-qml.sh` prefer Qt 6's `qmltestrunner`/`qmllint`;
+  with `qt5-declarative` installed, `/usr/bin` holds the Qt 5 tools, which
+  exited 1 without running anything.
+- Documentation: README in both languages, DESIGN.md and PRODUCT.md describe
+  the new design; English screenshots in `docs/screenshots/en/`.
+
 - Rebuild the presentation module automatically after Qt/Quickshell upgrades.
   The pacman hook now runs `nocturne-greeter-update`, which compiles the module
   from `/usr/src/nocturne-greeter` as an unprivileged user, verifies it with the
