@@ -82,7 +82,6 @@ ShellRoot {
         id: greeter
         username: catalog.selectedUserName
         loginUser: catalog.selectedUserId
-        hostname: catalog.hostname
         statusModel: systemStatus
         promptText: boundary.promptText
         responseRequired: boundary.responseRequired
@@ -95,9 +94,7 @@ ShellRoot {
         // lives in /var/lib/umbra (or UMBRA_WALLPAPER from the environment
         // file). Missing: pastel gradient.
         wallpaper: Quickshell.env("UMBRA_WALLPAPER") || "/var/lib/umbra/current"
-        sessionContextText: Strings.session
         powerUnavailableText: Strings.unavailable
-        audioUnavailableText: Strings.audioBeforeSignIn
         windowTitle: "UMBRA"
         sessionOptions: catalog.sessions
         selectedSessionIndex: catalog.selectedSessionIndex

@@ -35,8 +35,6 @@ QtObject {
     readonly property string textFamily: textFont.status === FontLoader.Ready ? textFont.font.family : "sans-serif"
     readonly property int displayWeight: Font.ExtraBold   // 800
     readonly property int textWeight: Font.Medium          // 500
-    readonly property string sans: textFamily
-    readonly property string display: displayFamily
     readonly property string mono: "Adwaita Mono"
 
     // ---------- layout (1080p base) ----------
@@ -91,7 +89,6 @@ QtObject {
     readonly property real zoomScale: 2.4
     readonly property int veilDelay: 350
     readonly property int veilDuration: 900
-    readonly property int shakeDuration: 450
     readonly property int powerFadeDuration: 950
 
     // ---------- curves ----------
