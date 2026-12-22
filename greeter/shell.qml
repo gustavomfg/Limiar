@@ -95,7 +95,7 @@ ShellRoot {
         // file). Missing: pastel gradient.
         wallpaper: Quickshell.env("UMBRA_WALLPAPER") || "/var/lib/umbra/current"
         powerUnavailableText: Strings.unavailable
-        windowTitle: "UMBRA"
+        windowTitle: "Limiar"
         sessionOptions: catalog.sessions
         selectedSessionIndex: catalog.selectedSessionIndex
         userOptions: catalog.users

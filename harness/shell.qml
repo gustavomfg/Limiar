@@ -34,7 +34,7 @@ ShellRoot {
         echoResponse: boundary.echoResponse
         previewShortcutsEnabled: false
         powerUnavailableText: "Unavailable in isolated harness"
-        windowTitle: "UMBRA · Isolated"
+        windowTitle: "Limiar · Isolated"
     }
 
     AuthenticatorBridge {

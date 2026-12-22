@@ -1,4 +1,6 @@
-# UMBRA — 1.0.0
+# Limiar — 1.0.0
+
+> Formerly UMBRA. The package (`nocturne-greeter`), `/var/lib/umbra` and the `UMBRA_*` variables keep their old names.
 
 [Português (Brasil)](README.md) · English
 
@@ -6,7 +8,7 @@ A greeter for Wayland sessions, built with **Quickshell and QML** and integrated
 
 **Version `1.0.0-2` — functional baseline complete for the owner's Arch Linux x86_64 / Wayland workstation with one monitor.** Real login, menu keyboard navigation, Qt compatibility preflight, text login recovery and packaging have been validated. Other GPUs and physical multi-monitor setups are outside this release's scope. See the [support scope and validation record](docs/COMPATIBILITY.md).
 
-![UMBRA sign-in screen](docs/screenshots/en/1920x1080-auth.png)
+![Limiar sign-in screen](docs/screenshots/en/1920x1080-auth.png)
 
 | Idle | Wrong password | Session menu |
 |---|---|---|
@@ -70,8 +72,8 @@ Without the file, `pcall` swallows the error and Hyprland carries on as usual. W
 Clone the repository and build the local package:
 
 ```sh
-git clone --branch main https://github.com/gustavomfg/UMBRA.git
-cd UMBRA/packaging/arch
+git clone --branch main https://github.com/gustavomfg/Limiar.git
+cd Limiar/packaging/arch
 makepkg -sif
 ```
 

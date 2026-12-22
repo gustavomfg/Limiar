@@ -1,4 +1,4 @@
--- UMBRA: o primeiro frame do Hyprland é o mesmo wallpaper nítido em que o
+-- Limiar: o primeiro frame do Hyprland é o mesmo wallpaper nítido em que o
 -- greeter terminou, para a passagem greeter -> desktop não mostrar preto.
 --
 -- Carregue no ~/.config/caelestia/hypr-user.lua com pcall (sem o arquivo,
