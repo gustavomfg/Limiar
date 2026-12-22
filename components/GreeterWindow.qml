@@ -39,7 +39,7 @@ FloatingWindow {
     property bool capsLockOn: false
     property string keyboardLayout: ""
     property string powerUnavailableText: "Unavailable"
-    property string windowTitle: "UMBRA"
+    property string windowTitle: "Limiar"
     property var sessionOptions: []
     property int selectedSessionIndex: -1
     property var userOptions: []

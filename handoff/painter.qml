@@ -1,4 +1,4 @@
-// UMBRA handoff: o wallpaper nítido na camada background, nos primeiros
+// Limiar handoff: o wallpaper nítido na camada background, nos primeiros
 // segundos do Hyprland. O Caelestia abre o próprio wallpaper por cima
 // (camada mais nova) e este processo sai sozinho.
 import QtQuick

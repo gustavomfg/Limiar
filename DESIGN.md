@@ -1,5 +1,5 @@
 ---
-name: UMBRA — Relógio janela
+name: Limiar — Relógio janela
 description: O wallpaper do usuário, desfocado, com o relógio como janela para a imagem nítida.
 colors:
   accent: "#FFC9B5"
@@ -75,7 +75,7 @@ components:
     rounded: "{rounded.menu}"
 ---
 
-# Sistema visual: UMBRA — Relógio janela
+# Sistema visual: Limiar — Relógio janela
 
 ## Visão geral
 

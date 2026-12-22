@@ -1,4 +1,4 @@
-# Local PKGBUILD for UMBRA. Build from this directory:
+# Local PKGBUILD for Limiar. Build from this directory:
 #   makepkg -sif
 # The presentation module uses Qt's QPA native interface and is compiled
 # against the Qt installed at build time; after a Qt/Quickshell upgrade the
@@ -8,10 +8,10 @@
 pkgname=nocturne-greeter
 pkgver=1.0.0
 pkgrel=3
-pkgdesc="UMBRA: a Quickshell greeter for greetd with a presentation-gated session launch"
+pkgdesc="Limiar: a Quickshell greeter for greetd with a presentation-gated session launch"
 arch=('x86_64')
 license=('MIT')
-url='https://github.com/gustavomfg/UMBRA'
+url='https://github.com/gustavomfg/Limiar'
 depends=(
     'greetd'
     'greetd-agreety'
