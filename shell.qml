@@ -35,7 +35,7 @@ ShellRoot {
         responseRequired: boundary.responseRequired
         echoResponse: boundary.echoResponse
         powerUnavailableText: Strings.pt ? "Indisponível no preview" : "Unavailable in preview"
-        windowTitle: "UMBRA · Preview"
+        windowTitle: "Limiar · Preview"
         statusModel: liveStatus
         previewShortcutsEnabled: true
         capsLockOn: keyboard.capsLock || Quickshell.env("NOCTURNE_PREVIEW_CAPSLOCK") === "1"
