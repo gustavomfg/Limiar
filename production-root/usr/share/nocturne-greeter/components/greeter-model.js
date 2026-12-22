@@ -148,7 +148,7 @@ function firstLine(text) {
     return /^[A-Za-z0-9.-]{1,64}$/.test(line) ? line : "";
 }
 
-// PAM's generic password prompt is shown with Umbra's own wording; other
+// PAM's generic password prompt is shown with Limiar's own wording; other
 // prompts (OTP, security key) keep the text PAM supplied.
 function displayPrompt(text) {
     const normalized = (text || "").trim().replace(/:$/, "").trim().toLowerCase();

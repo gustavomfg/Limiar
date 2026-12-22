@@ -6,7 +6,7 @@
 Native Linux (Wayland), rendered with Qt Quick/QML and GLSL in Quickshell.
 
 ## Purpose and users
-UMBRA is a greeter for Arch Linux x86_64 workstations using greetd
+Limiar is a greeter for Arch Linux x86_64 workstations using greetd
 and the distribution's PAM configuration. It shows the user's own wallpaper
 behind frosted glass, with the clock as a window onto the sharp image, and
 hands off to the installed Wayland session on that same sharp frame. Preview and isolated
