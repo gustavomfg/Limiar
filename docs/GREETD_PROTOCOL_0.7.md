@@ -4,7 +4,7 @@
 
 ## Scope and result
 
-Nocturne 0.7 adds an authentication adapter for the installed
+Limiar 0.7 adds an authentication adapter for the installed
 `Quickshell.Services.Greetd` QML API and exercises that API against a local,
 unprivileged protocol fixture inside the existing nested KWin harness. The
 fixture implements only the IPC messages needed by the scenarios; it does not
@@ -125,7 +125,7 @@ failure events cannot trigger a second failure transition after the attempt is
 closed. Failure can retry through the same bridge without putting greetd states
 into the controller.
 
-The panel stays within the existing Umbra composition. Secret prompts use
+The panel stays within the existing Limiar composition. Secret prompts use
 masked text; visible prompts use normal text. A prompt is not assumed to be a
 password. Informational/error messages have no submit semantics. The input is
 cleared on submit, cancellation, and state changes as appropriate; the mock
