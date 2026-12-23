@@ -1,7 +1,5 @@
 # Limiar — 1.0.0
 
-> Antes se chamava UMBRA. O pacote (`nocturne-greeter`), `/var/lib/umbra` e as variáveis `UMBRA_*` continuam com os nomes antigos.
-
 Português (Brasil) · [English](README.en.md)
 
 Greeter para sessões Wayland, construído com **Quickshell e QML** e integrado ao **greetd + PAM**. O design é o **"relógio janela"**: a tela inteira mostra o wallpaper desfocado e escurecido, e só os números gigantes do relógio são uma janela para o wallpaper nítido. Data, pílula de login e controles flutuam sobre o vidro, sem cartão.
@@ -20,28 +18,28 @@ Depois de o greetd aceitar a senha, a pílula, a data e os controles somem, o re
 
 ### Wallpaper
 
-O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `UMBRA_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/umbra/current`. Sem arquivo legível, mostra um gradiente pastel. Nada no pacote copia o wallpaper para lá: copie à mão ou aponte `UMBRA_WALLPAPER` para uma imagem legível por todos. No preview, o wallpaper atual do Caelestia é usado.
+O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `LIMIAR_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/limiar/current`. Sem arquivo legível, mostra um gradiente pastel. Nada no pacote copia o wallpaper para lá: copie à mão ou aponte `LIMIAR_WALLPAPER` para uma imagem legível por todos. No preview, o wallpaper atual do Caelestia é usado.
 
 Copiar o wallpaper atual do Caelestia (e a cor média, usada pelo handoff abaixo):
 
 ```sh
-sudo install -d -m 755 /var/lib/umbra
-sudo install -m 644 ~/.local/state/caelestia/wallpaper/current /var/lib/umbra/current
-magick /var/lib/umbra/current -resize '1x1!' -format '%[hex:p{0,0}]\n' info: | cut -c1-6 | sudo tee /var/lib/umbra/wallpaper.color
-sudo chmod 644 /var/lib/umbra/wallpaper.color
+sudo install -d -m 755 /var/lib/limiar
+sudo install -m 644 ~/.local/state/caelestia/wallpaper/current /var/lib/limiar/current
+magick /var/lib/limiar/current -resize '1x1!' -format '%[hex:p{0,0}]\n' info: | cut -c1-6 | sudo tee /var/lib/limiar/wallpaper.color
+sudo chmod 644 /var/lib/limiar/wallpaper.color
 ```
 
 Ao trocar de wallpaper no Caelestia, repita esses comandos.
 
 ### Handoff para o Hyprland
 
-`handoff/` faz o primeiro frame do Hyprland ser o mesmo wallpaper nítido em que o greeter terminou: `misc:background_color` na cor média (`/var/lib/umbra/wallpaper.color`), sem logo nem splash, e um Quickshell curto (`painter.qml`) que pinta o wallpaper na camada de fundo até o Caelestia abrir o dele e sai sozinho em 10 s. Para ativar, no fim de `~/.config/caelestia/hypr-user.lua`:
+`handoff/` faz o primeiro frame do Hyprland ser o mesmo wallpaper nítido em que o greeter terminou: `misc:background_color` na cor média (`/var/lib/limiar/wallpaper.color`), sem logo nem splash, e um Quickshell curto (`painter.qml`) que pinta o wallpaper na camada de fundo até o Caelestia abrir o dele e sai sozinho em 10 s. Para ativar, no fim de `~/.config/caelestia/hypr-user.lua`:
 
 ```lua
-pcall(dofile, "/caminho/do/clone/handoff/umbra-handoff.lua")
+pcall(dofile, "/caminho/do/clone/handoff/limiar-handoff.lua")
 ```
 
-Sem o arquivo, o `pcall` engole o erro e o Hyprland segue normal. Sem `/var/lib/umbra/current`, o pintor usa o wallpaper do Caelestia.
+Sem o arquivo, o `pcall` engole o erro e o Hyprland segue normal. Sem `/var/lib/limiar/current`, o pintor usa o wallpaper do Caelestia.
 
 ## Recursos
 
@@ -73,36 +71,36 @@ cd Limiar/packaging/arch
 makepkg -sif
 ```
 
-O `makepkg` instala as dependências declaradas no [PKGBUILD](packaging/arch/PKGBUILD), incluindo greetd, Cage, Quickshell, Qt 6 e fontes. A compilação requer o grupo `base-devel`. O módulo `Nocturne.Presentation` é compilado contra o Qt instalado.
+O `makepkg` instala as dependências declaradas no [PKGBUILD](packaging/arch/PKGBUILD), incluindo greetd, Cage, Quickshell, Qt 6 e fontes. A compilação requer o grupo `base-devel`. O módulo `Limiar.Presentation` é compilado contra o Qt instalado.
 
-O pacote instala a interface em `/usr/share/nocturne-greeter` e configura o serviço greetd para usar `/etc/nocturne-greeter/greetd.toml`. **A instalação não habilita nem inicia o greetd automaticamente.**
+O pacote instala a interface em `/usr/share/limiar-greeter` e configura o serviço greetd para usar `/etc/limiar-greeter/greetd.toml`. **A instalação não habilita nem inicia o greetd automaticamente.**
 
 Antes de trocar o gerenciador de login, salve seu trabalho e abra uma TTY com `Ctrl+Alt+F3`. O roteiro de [instalação, ativação e recuperação](docs/INSTALL_0.9.md#item-5-runbook--install-on-this-workstation) mostra como testar o greeter e torná-lo o login padrão; o exemplo usa `plasmalogin`, que deve ser substituído pelo serviço do seu gerenciador atual quando necessário.
 
-Ao atualizar da 0.9.0, incorpore eventuais alterações de `greetd.toml.pacnew` para que o comando configurado use `nocturne-greeter-start`. Veja [atualização e recuperação](docs/UPGRADE_RECOVERY.md).
+Ao atualizar da 0.9.0, incorpore eventuais alterações de `greetd.toml.pacnew` para que o comando configurado use `limiar-greeter-start`. Veja [atualização e recuperação](docs/UPGRADE_RECOVERY.md).
 
 ### Configuração do greeter
 
-`/etc/nocturne-greeter/environment` ajusta o greeter à sua sessão. Somente as chaves abaixo são lidas, com valores simples e sem aspas:
+`/etc/limiar-greeter/environment` ajusta o greeter à sua sessão. Somente as chaves abaixo são lidas, com valores simples e sem aspas:
 
 ```sh
 XCURSOR_THEME=Bibata-Modern-Ice   # tema de cursor, instalado em /usr/share/icons
 XCURSOR_SIZE=24
 XKB_DEFAULT_LAYOUT=br             # layout para digitar a senha
 XKB_DEFAULT_VARIANT=abnt2
-NOCTURNE_LANGUAGE=pt-BR           # en ou pt-BR; sem ela, segue o LANG
-NOCTURNE_REDUCED_MOTION=1         # sem o zoom do relógio na entrada
-UMBRA_WALLPAPER=/var/lib/umbra/current   # imagem do fundo (caminho absoluto)
+LIMIAR_LANGUAGE=pt-BR           # en ou pt-BR; sem ela, segue o LANG
+LIMIAR_REDUCED_MOTION=1         # sem o zoom do relógio na entrada
+LIMIAR_WALLPAPER=/var/lib/limiar/current   # imagem do fundo (caminho absoluto)
 ```
 
 As alterações valem no próximo início do greeter.
 
 ### Manutenção e diagnóstico
 
-Após atualizar Qt ou Quickshell, o hook verifica a versão exata do Qt e, se o módulo de apresentação deixar de carregar, recompila-o automaticamente a partir de `/usr/src/nocturne-greeter` (precisa de `gcc`, `pkgconf` e `wayland-protocols`). O módulo recompilado é verificado antes de substituir o antigo e vale a partir da próxima tela de login. Se a recompilação automática falhar, a checagem de inicialização oferece login em texto pelo agreety. Recompile manualmente para recuperar o login gráfico:
+Após atualizar Qt ou Quickshell, o hook verifica a versão exata do Qt e, se o módulo de apresentação deixar de carregar, recompila-o automaticamente a partir de `/usr/src/limiar-greeter` (precisa de `gcc`, `pkgconf` e `wayland-protocols`). O módulo recompilado é verificado antes de substituir o antigo e vale a partir da próxima tela de login. Se a recompilação automática falhar, a checagem de inicialização oferece login em texto pelo agreety. Recompile manualmente para recuperar o login gráfico:
 
 ```sh
-sudo /usr/lib/nocturne-greeter/nocturne-greeter-update   # recompila só o módulo
+sudo /usr/lib/limiar-greeter/limiar-greeter-update   # recompila só o módulo
 ```
 
 ou reinstale o pacote inteiro:
@@ -115,16 +113,16 @@ makepkg -sif
 Para verificar a instalação e consultar os logs:
 
 ```sh
-/usr/lib/nocturne-greeter/nocturne-greeter-check
+/usr/lib/limiar-greeter/limiar-greeter-check
 journalctl -b -u greetd
-journalctl -b -t nocturne-greeter
-journalctl -b -t nocturne-session
+journalctl -b -t limiar-greeter
+journalctl -b -t limiar-session
 ```
 
 O catálogo de sessões é atualizado por um hook do pacman. Para regenerá-lo manualmente após alterar um arquivo de sessão:
 
 ```sh
-sudo /usr/lib/nocturne-greeter/nocturne-greeter-sessions
+sudo /usr/lib/limiar-greeter/limiar-greeter-sessions
 ```
 
 ## Uso
@@ -137,7 +135,7 @@ sudo /usr/lib/nocturne-greeter/nocturne-greeter-sessions
 - O menu de energia oferece suspender, reiniciar e desligar.
 - Use `Tab` para chegar ao botão de um menu, `Enter` ou `Espaço` para abrir, setas ou `Home`/`End` para navegar e `Enter`/`Espaço` para selecionar. `Esc` fecha e devolve o foco; `Tab` fecha e avança ao próximo controle.
 
-A interface está em português (pt-BR) ou inglês, conforme `NOCTURNE_LANGUAGE` ou o `LANG`; a data acompanha o idioma. A fonte é a **Bricolage Grotesque** (ExtraBold no relógio, Medium no resto), empacotada sob a OFL; no debug, **Adwaita Mono**.
+A interface está em português (pt-BR) ou inglês, conforme `LIMIAR_LANGUAGE` ou o `LANG`; a data acompanha o idioma. A fonte é a **Bricolage Grotesque** (ExtraBold no relógio, Medium no resto), empacotada sob a OFL; no debug, **Adwaita Mono**.
 
 ## Preview
 
@@ -150,12 +148,12 @@ Para conhecer a interface sem sair da sessão atual, execute a partir da raiz do
 Abre em tela cheia na saída selecionada (por padrão, a saída na origem ou uma alternativa escolhida por nome). `Ctrl+Q` ou `Alt+F4` encerra. Para abrir em uma janela:
 
 ```sh
-NOCTURNE_WINDOWED=1 NOCTURNE_WIDTH=1280 NOCTURNE_HEIGHT=720 ./scripts/run-preview.sh
+LIMIAR_WINDOWED=1 LIMIAR_WIDTH=1280 LIMIAR_HEIGHT=720 ./scripts/run-preview.sh
 ```
 
-No preview, `Enter` simula uma falha e `Ctrl+Enter` simula o sucesso visual. Os controles de energia ficam desabilitados e o menu de sessões usa um catálogo de exemplo. O fundo é o wallpaper atual do Caelestia (ou `UMBRA_WALLPAPER`). Use texto de teste no campo de senha: esse modo não autentica nem inicia sessões.
+No preview, `Enter` simula uma falha e `Ctrl+Enter` simula o sucesso visual. Os controles de energia ficam desabilitados e o menu de sessões usa um catálogo de exemplo. O fundo é o wallpaper atual do Caelestia (ou `LIMIAR_WALLPAPER`). Use texto de teste no campo de senha: esse modo não autentica nem inicia sessões.
 
-`NOCTURNE_DEBUG=1` revela os controles de desenvolvimento; `NOCTURNE_USER_NAME` altera o nome exibido; `NOCTURNE_LANGUAGE` e `NOCTURNE_REDUCED_MOTION` funcionam como no greeter instalado. Em compositores com tiling, o layout do compositor pode substituir o tamanho solicitado.
+`LIMIAR_DEBUG=1` revela os controles de desenvolvimento; `LIMIAR_USER_NAME` altera o nome exibido; `LIMIAR_LANGUAGE` e `LIMIAR_REDUCED_MOTION` funcionam como no greeter instalado. Em compositores com tiling, o layout do compositor pode substituir o tamanho solicitado.
 
 ## Desenvolvimento e verificação
 
@@ -194,9 +192,9 @@ O harness interativo abre um KWin Wayland aninhado, com runtime, socket e D-Bus 
 
 Gera imagens de estados da interface em `docs/screenshots/final/`, nas dimensões 1280×720, 1920×1080, 2560×1440 e 3440×1440. Cada estado usa um processo de preview separado. As imagens são renderizadas em canvases Qt; isso não altera a resolução do monitor nem equivale a testar quatro monitores físicos.
 
-As capturas saem em pt-BR por padrão; `NOCTURNE_LANGUAGE=en ./scripts/capture-preview.sh docs/screenshots/en` gera a versão em inglês usada no [README em inglês](README.en.md).
+As capturas saem em pt-BR por padrão; `LIMIAR_LANGUAGE=en ./scripts/capture-preview.sh docs/screenshots/en` gera a versão em inglês usada no [README em inglês](README.en.md).
 
-Para sequências de movimento, `NOCTURNE_CAPTURE_STATE=wait-at`, `failure-at` ou `power-at` com `NOCTURNE_CAPTURE_OFFSET` (ms) capturam a espera do PAM, a falha e o esmaecimento de energia em instantes escolhidos; `NOCTURNE_PREVIEW_DELAY` simula o atraso do PAM.
+Para sequências de movimento, `LIMIAR_CAPTURE_STATE=wait-at`, `failure-at` ou `power-at` com `LIMIAR_CAPTURE_OFFSET` (ms) capturam a espera do PAM, a falha e o esmaecimento de energia em instantes escolhidos; `LIMIAR_PREVIEW_DELAY` simula o atraso do PAM.
 
 ## Arquitetura
 
@@ -221,7 +219,7 @@ Para sequências de movimento, `NOCTURNE_CAPTURE_STATE=wait-at`, `failure-at` ou
 | `system/`, `packaging/arch/` | Catálogo de sessões, configuração, hooks e pacote |
 | `harness/`, `tests/`, `vm/` | Mocks, testes e ferramentas da VM descartável |
 
-O greeter lê um catálogo escrito por root em `/var/lib/nocturne-greeter/sessions.json`; os comandos de sessão não vêm do campo de autenticação. O lançamento ocorre uma única vez, após a confirmação da apresentação do frame final (o wallpaper nítido, ou o gradiente pastel sem wallpaper). Sem o módulo de apresentação, ou se essa confirmação falhar, o lançamento fica bloqueado.
+O greeter lê um catálogo escrito por root em `/var/lib/limiar-greeter/sessions.json`; os comandos de sessão não vêm do campo de autenticação. O lançamento ocorre uma única vez, após a confirmação da apresentação do frame final (o wallpaper nítido, ou o gradiente pastel sem wallpaper). Sem o módulo de apresentação, ou se essa confirmação falhar, o lançamento fica bloqueado.
 
 ## Compatibilidade e documentação
 

@@ -125,7 +125,7 @@ O blur é calculado uma vez. Durante a saída, só a passada de máscara roda de
 - **Data:** Medium (500), 26 px, 30 px abaixo da linha de base do relógio. Em pt-BR: "Terça-feira, 15 de dezembro"; em inglês: "Tuesday, 15 December".
 - **Nome, campo:** Medium, 18 px. O nome é cortado com reticências acima de 150 px.
 - **Mensagens e controles:** Medium, 16 px.
-- **Debug:** Adwaita Mono 10 px, só com `NOCTURNE_DEBUG=1`.
+- **Debug:** Adwaita Mono 10 px, só com `LIMIAR_DEBUG=1`.
 
 ## Layout
 
@@ -169,7 +169,7 @@ O layout escala só pela altura. Em telas ultralargas, o relógio continua à es
 | Sucesso: véu | Começa aos 350 ms e some em InOutSine | 900 ms |
 | Reiniciar/desligar | A interface esmaece antes da ação; volta se a máquina continuar ligada após 8 s | 950 ms |
 
-**Movimento reduzido** (`NOCTURNE_REDUCED_MOTION=1`): sem zoom do relógio, véu em 400 ms e cursor sem piscar.
+**Movimento reduzido** (`LIMIAR_REDUCED_MOTION=1`): sem zoom do relógio, véu em 400 ms e cursor sem piscar.
 
 **A regra do frame final.** Quando a saída termina, uma camada opaca e imutável (wallpaper nítido, ou o gradiente) cobre tudo e esconde o ponteiro. É esse frame que o `SessionLaunchGate` espera ver apresentado antes de pedir a sessão ao greetd; nada de frames anteriores pode aparecer por baixo.
 

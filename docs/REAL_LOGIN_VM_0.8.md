@@ -1,4 +1,4 @@
-# UMBRA 0.8 — Real Login Integration in VM
+# LIMIAR 0.8 — Real Login Integration in VM
 
 > **Visual note (December 2026):** this report predates the "relógio janela" design. Mentions of the orbital planet, `pulse.frag`/QSB shader, `CosmicScene`, `AuthPanel` or the black final frame describe the earlier interface; see [DESIGN.md](../DESIGN.md). The authentication, catalog and launch-gate behaviour still applies.
 
@@ -27,9 +27,9 @@ behavior on the host's physical GPU, monitors or PLM.
 | Packages | greetd 0.10.3-2, greetd-agreety 0.10.3-2, cage 0.3.1-1, quickshell 0.3.2-1, qt6-base 6.12.0-3, qt6-wayland 6.12.0-1, mesa 26.2.4, foot 1.28.0-2 |
 | PAM | packaged `/etc/pam.d/greetd` unchanged, SHA-256 `993a3096c2b113e6800f2abbd5d4233ebf1a97eef423990d3187d665d3490b92`. Lockout: default `pam_faillock` (deny=3, unlock_time=600) |
 | greeter identity | `greeter` uid/gid 967, groups `greeter,video` (distribution sysusers). greetd socket `/run/greetd-<pid>.sock` owned by `greeter` |
-| Installed tree | `/usr/share/nocturne-greeter` and `/usr/lib/qt6/qml/Nocturne/Presentation`, root:root, dirs 0755, files 0644, SHA256SUMS verified |
+| Installed tree | `/usr/share/limiar-greeter` and `/usr/lib/qt6/qml/Limiar/Presentation`, root:root, dirs 0755, files 0644, SHA256SUMS verified |
 | Management | QMP (screen, keyboard, pointer, NIC link, snapshots) and the QEMU guest agent over virtio-serial. No SSH, no inbound forwarding, no host folder. NIC disconnected after package install |
-| Snapshots | `baseline-no-greetd`, `pre-umbra`, `umbra-login-proven`, `pre-boot-enable`, `boot-proven` (internal qcow2) |
+| Snapshots | `baseline-no-greetd`, `pre-limiar`, `limiar-login-proven`, `pre-boot-enable`, `boot-proven` (internal qcow2) |
 
 The guard (`scripts/real-login-vm-guard.py`) refused `--check` in the guest
 before the marker existed, bootstrapped the root-owned marker, and then passed.
@@ -43,14 +43,14 @@ Every guest-changing script (`stage-vm-greeter.sh`) calls `--check` first.
 | agreety: empty, incorrect, repeated incorrect | **PASS.** Each returns a usable `login:` prompt; no loop. The third failure triggered the distribution `pam_faillock` lock (recorded; reset with `faillock --reset` from root) |
 | agreety: correct password, logout | **PASS.** PAM session on tty2; `exit` returns to a fresh agreety greeter session |
 | Cage seat probe as `greeter` | **PASS.** Cage + foot via greetd; keyboard and pointer input; VT2 → VT3 → VT2 |
-| Umbra pre-login: focus, typing, Backspace, Enter, mouse wake | **PASS.** Masked dots; Backspace removes dots; Enter submits; click wakes without seeding the field |
-| Umbra: incorrect and empty password | **PASS.** PAM `AUTH_ERR`; FAILURE then a new greetd attempt with the real PAM prompt (`Password:`) |
-| Umbra: correct password → SUCCESS → black → launch | **PASS (real).** Journal order `success-finished → black-commit-armed → black-commit-presented → launch-requested`; presented ≈ 40 ms after arming; user session opened ≈ 120 ms after the request |
+| Limiar pre-login: focus, typing, Backspace, Enter, mouse wake | **PASS.** Masked dots; Backspace removes dots; Enter submits; click wakes without seeding the field |
+| Limiar: incorrect and empty password | **PASS.** PAM `AUTH_ERR`; FAILURE then a new greetd attempt with the real PAM prompt (`Password:`) |
+| Limiar: correct password → SUCCESS → black → launch | **PASS (real).** Journal order `success-finished → black-commit-armed → black-commit-presented → launch-requested`; presented ≈ 40 ms after arming; user session opened ≈ 120 ms after the request |
 | Escape during prompt | **PASS.** Attempt cancelled (`conversation failed`), greeter exits by design, packaged `greetd.service` (`Restart=always`) starts a fresh greeter in ≈ 1 s |
 | Late callback after cancel | **SIMULATED** (fixture + QML tests), as planned |
 | Multiple PAM challenges | **NOT APPLICABLE.** Packaged PAM returns one challenge; PAM was not changed. Fixture covers it |
 | Three login → Wayland session → logout cycles | **PASS.** After each logout only greeter Cage/Quickshell remain; after each login only the user's cage/foot/sh |
-| Two reboots through greetd boot path | **PASS.** ≈ 7 s to Umbra; login/logout after each boot; plus a third boot with the final tree (6.5 s) |
+| Two reboots through greetd boot path | **PASS.** ≈ 7 s to Limiar; login/logout after each boot; plus a third boot with the final tree (6.5 s) |
 | Canary scan | **PASS.** The test password never appeared in the journal, `/var/log`, `/tmp`, `/run/user`, `/var/cache`, `/var/lib/greetd` or `/home`. A positive control proved the scanner detects it |
 
 ### Failure injection
@@ -58,18 +58,18 @@ Every guest-changing script (`stage-vm-greeter.sh`) calls `--check` first.
 | Fault | greetd | Compositor / greeter | Loop | Recovery |
 | --- | --- | --- | --- | --- |
 | Broken `shell.qml` | restarts 5× then `start-limit-hit` (systemd `StartLimitBurst=5/30s`) | Quickshell exits on load, Cage exits | bounded by systemd | VT3; restore file (SHA256SUMS), `reset-failed`, start. No snapshot needed |
-| Missing `pulse.frag.qsb` | unaffected | Umbra degrades: no planet, UI and login still work (`Failed to find shader`) | none | restore file |
+| Missing `pulse.frag.qsb` | unaffected | Limiar degrades: no planet, UI and login still work (`Failed to find shader`) | none | restore file |
 | Quickshell SIGSEGV | unaffected | Quickshell's crash handler relaunches the config inside the same Cage; login works. Session start is delayed ≈ 5 s because the crash helper keeps the greeter Cage alive; the crash reporter cannot write to `//.cache` (greeter home is `/`) | none | automatic |
-| Cage SIGTERM | restarts once | fresh Cage + Umbra | none | automatic |
-| Session exits immediately (`/usr/bin/true` policy) | not restarted | session opened/closed in 0.24 s; Umbra returns in ≈ 1 s | none (needs a new login) | automatic |
-| `systemctl restart greetd` while typing | restarted | old greeter gone, fresh Umbra, no orphan Cage | none | automatic |
+| Cage SIGTERM | restarts once | fresh Cage + Limiar | none | automatic |
+| Session exits immediately (`/usr/bin/true` policy) | not restarted | session opened/closed in 0.24 s; Limiar returns in ≈ 1 s | none (needs a new login) | automatic |
+| `systemctl restart greetd` while typing | restarted | old greeter gone, fresh Limiar, no orphan Cage | none | automatic |
 | Incorrect credentials | — | FAILURE, retry prompt | faillock after 3 | `faillock --reset` or wait 600 s |
 
 ### Fixes made because of the VM run
 
 - **Greeter stderr on the VT.** greetd gives the greeter its VT as stdio, so
   Cage/Quickshell logs were printed on tty after the greeter exited. The VM
-  config now wraps the command in `systemd-cat --identifier=nocturne-greeter`.
+  config now wraps the command in `systemd-cat --identifier=limiar-greeter`.
 - **Cancel lifecycle.** The fresh-process lifecycle depends on the packaged
   unit's `Restart=always`; the VM uses a drop-in that only changes the config
   path. A transient unit without restart leaves no greeter.
@@ -85,7 +85,7 @@ Every guest-changing script (`stage-vm-greeter.sh`) calls `--check` first.
   idle and AUTH; Cage ≈ 4 %; RSS: Quickshell ≈ 290 MB, Cage ≈ 49 MB, greetd
   ≈ 4 + 13 MB. These are VM regression numbers, not host predictions; a
   software-rendered machine would need a reduced-motion fallback.
-- A printable key used to wake Umbra becomes the first character of the
+- A printable key used to wake Limiar becomes the first character of the
   response (existing 0.4 behavior). Mouse wake does not.
 - The PAM prompt text (`Password:`) replaces the default "Enter your
   password" label after the first attempt.
@@ -97,14 +97,14 @@ Every guest-changing script (`stage-vm-greeter.sh`) calls `--check` first.
 ### Reproduce
 
 ```sh
-./vm/nocturne-vm.py --help                    # QMP/QGA control, no host privileges
-./vm/nocturne-vm.py start --loadvm boot-proven
-./vm/nocturne-vm.py wait-agent
+./vm/limiar-vm.py --help                    # QMP/QGA control, no host privileges
+./vm/limiar-vm.py start --loadvm boot-proven
+./vm/limiar-vm.py wait-agent
 # inside the guest (via the agent): scripts/stage-vm-greeter.sh --confirm-real-login-vm
-./vm/nocturne-vm.py stop
+./vm/limiar-vm.py stop
 ```
 
-The VM directory (`~/.local/share/nocturne-greeter-vm`) holds the disk,
+The VM directory (`~/.local/share/limiar-greeter-vm`) holds the disk,
 snapshots, evidence screenshots and the 0600 test-user secret file; none of it
 is in the repository.
 
@@ -144,7 +144,7 @@ signals:
 2. DMI vendor/product identifies QEMU.
 3. `/proc/cpuinfo` exposes the `hypervisor` CPU flag.
 4. A root-owned, non-symlink marker exists at
-   `/etc/nocturne-greeter/real-login-vm-0.8` and contains the exact phase marker.
+   `/etc/limiar-greeter/real-login-vm-0.8` and contains the exact phase marker.
 5. The operator supplies `--confirm-real-login-vm`.
 
 The only write mode in the guard bootstraps that marker. It checks the first
@@ -173,7 +173,7 @@ pretend that a test fixture is a VM and do not perform a privileged action.
 
 ## Compositor decision
 
-**Initial candidate: Cage.** Umbra needs one fullscreen Wayland client at
+**Initial candidate: Cage.** Limiar needs one fullscreen Wayland client at
 pre-login. Cage is a kiosk compositor designed to display one maximized
 application, accepts an application command, supports keyboard/pointer input,
 and has a KMS/DRM path when run on a TTY. That makes it a smaller first seat
@@ -192,7 +192,7 @@ Potential guest command, to be tested and adjusted only inside the VM:
 
 ```toml
 [default_session]
-command = "cage -s -- /usr/bin/quickshell --path /usr/share/nocturne-greeter"
+command = "cage -s -- /usr/bin/quickshell --path /usr/share/limiar-greeter"
 user = "greeter"
 ```
 
@@ -206,9 +206,9 @@ the access proven necessary through the seat/session provider.
 
 The 0.7 `production-root/` is a local staging tree, not an installed package.
 In the guest, install the verified QML, SVG and QSB files under
-`/usr/share/nocturne-greeter` with root ownership and read-only permissions for
+`/usr/share/limiar-greeter` with root ownership and read-only permissions for
 the greeter. Do not use a developer's or test user's home/config as an asset
-source. Quickshell, Cage and the Umbra frontend must run as the
+source. Quickshell, Cage and the Limiar frontend must run as the
 unprivileged `greeter` service identity. The greetd daemon and PAM helpers are
 owned by the distribution's service configuration; record their actual UID,
 group, executable, unit, restart policy and socket owner/mode from the guest.
@@ -234,8 +234,8 @@ Keep checkpoints separate so a failure has a known recovery point.
    using only the disposable user. Confirm return to the text greeter.
 4. **Seat/compositor probe:** start Cage from a guest TTY as the packaged
    greeter identity with a trivial Wayland client. Prove keyboard, pointer,
-   VT switching and console recovery before connecting Umbra.
-5. **Umbra pre-login:** install the root-owned staging tree; configure greetd
+   VT switching and console recovery before connecting Limiar.
+5. **Limiar pre-login:** install the root-owned staging tree; configure greetd
    to run Cage + Quickshell as `greeter`; keep packaged PAM and session defaults.
    Prove focus, first key, visible/secret prompt mode, Backspace, Enter, Escape,
    mouse submit, incorrect-password FAILURE, retry and correct-password
@@ -247,7 +247,7 @@ Keep checkpoints separate so a failure has a known recovery point.
    string. Type `exit` to log out. Do not offer general session selection in
    the first test.
 7. **Cycles:** run at least three complete login → Wayland session → logout →
-   Umbra cycles. Check process lists between cycles and ensure no old Cage,
+   Limiar cycles. Check process lists between cycles and ensure no old Cage,
    Quickshell or test-session processes remain.
 8. **Failure injection:** snapshot first, then test a bad QML copy, absent QSB,
    Quickshell startup failure, compositor exit, an immediately exiting test
@@ -255,7 +255,7 @@ Keep checkpoints separate so a failure has a known recovery point.
    console open; record whether greetd restarts, whether a loop occurs, what
    the logs say and whether recovery needs the snapshot.
 9. **Boot proof:** only after the manual loop succeeds, save a snapshot and
-   enable the guest's greetd boot path. Reboot twice through Umbra → PAM →
+   enable the guest's greetd boot path. Reboot twice through Limiar → PAM →
    session and confirm recovery TTY remains usable.
 10. **Optional second session:** test a simple Hyprland/UWSM installation only
     after the minimal Cage session and three logout cycles pass. Do not copy a
@@ -271,8 +271,8 @@ the canary value.
 
 | Case | Execution | Pass condition / evidence |
 | --- | --- | --- |
-| Empty, incorrect and repeated incorrect passwords | First against packaged `agreety`, then through Umbra with distribution PAM unchanged. Do not put values on a command line. | Empty input does not authenticate; each bad password returns a usable prompt; repeated failures do not lock the VM into a loop. Record any distribution lockout policy before testing. |
-| Correct password | Authenticate the disposable guest account in `agreety`, then Umbra. | PAM accepts it. Umbra reaches `readyToLaunch`, finishes SUCCESS, and remains black until the presentation gate opens. Record this as real only in the guest. |
+| Empty, incorrect and repeated incorrect passwords | First against packaged `agreety`, then through Limiar with distribution PAM unchanged. Do not put values on a command line. | Empty input does not authenticate; each bad password returns a usable prompt; repeated failures do not lock the VM into a loop. Record any distribution lockout policy before testing. |
+| Correct password | Authenticate the disposable guest account in `agreety`, then Limiar. | PAM accepts it. Limiar reaches `readyToLaunch`, finishes SUCCESS, and remains black until the presentation gate opens. Record this as real only in the guest. |
 | Multiple PAM challenges | Exercise only if the packaged PAM stack actually returns more than one challenge. | Each challenge maps to the correct visible/secret prompt, and no response is reused. Do not change PAM just to manufacture this case. The existing fixture covers multi-prompt behavior deterministically. |
 | Cancel during prompt | Cancel with Escape while a challenge is pending. Check the current process behavior, then restart the greeter from the recovery console before trying another authentication. | The cancelled attempt cannot reach SUCCESS or launch. The current 0.7 real Greetd singleton intentionally refuses reuse after cancel; same-process retry is not a pass condition until a safe lifecycle is implemented and proven. |
 | Late callback after cancel | Use the delayed protocol fixture and QML tests, not a real password. | Existing automated tests prove that stale fixture callbacks cannot change the active generation. Mark this row **simulated**; a real PAM daemon does not provide a deterministic way to manufacture a delayed callback. |
@@ -280,8 +280,8 @@ the canary value.
 | Compositor crash | Terminate Cage from the guest recovery console. | Record greetd's restart behavior, seat/VT recovery, loop behavior and exact log explanation. Restore the checkpoint if the greeter does not return cleanly. |
 | greetd restart | Restart the guest greetd unit from the independent recovery console. | The old greeter is gone, a fresh greeter can start, and PAM can be retried. Confirm service/socket ownership and no orphaned Cage or Quickshell process. |
 | Session exits immediately | After the black-frame gate and launch proof are implemented, use a fixed allowlisted test session whose process exits immediately. | greetd returns to a fresh greeter, no old session processes remain, and the console stays recoverable. Do not use a shell string derived from UI or user input. |
-| Normal logout and three cycles | Complete login → Wayland session → logout → Umbra three times, checking the process tree after each cycle. | Every logout returns to a responsive Umbra. No stale greeter compositor, Quickshell or session process remains between cycles. |
-| Reboot | Only after the manual session loop passes, reboot the guest twice from its normal boot path. | Each boot reaches greetd/Umbra; one complete login/logout works after each reboot; recovery TTY and snapshot remain available. |
+| Normal logout and three cycles | Complete login → Wayland session → logout → Limiar three times, checking the process tree after each cycle. | Every logout returns to a responsive Limiar. No stale greeter compositor, Quickshell or session process remains between cycles. |
+| Reboot | Only after the manual session loop passes, reboot the guest twice from its normal boot path. | Each boot reaches greetd/Limiar; one complete login/logout works after each reboot; recovery TTY and snapshot remain available. |
 
 For every failure case also record: recovery TTY available; greetd state;
 compositor state; restart/loop behavior; whether the last good snapshot was
@@ -297,7 +297,7 @@ the VM-specific frontend:
 flowchart TD
     A[VM boot] --> B[greetd daemon]
     B --> C[Cage greeter compositor]
-    C --> D[Quickshell / Umbra]
+    C --> D[Quickshell / Limiar]
     D --> E[PAM authentication through greetd]
     E -->|failure| D
     E -->|success: readyToLaunch| F[SUCCESS animation]
@@ -326,9 +326,9 @@ presented it. The present gate must therefore require both:
    must keep launch disabled. A timeout may abort the attempt; it must never
    grant permission to launch.
 
-**Implemented in 0.8:** `presentation/` builds the `Nocturne.Presentation`
+**Implemented in 0.8:** `presentation/` builds the `Limiar.Presentation`
 QML module (`PresentationProbe`). It binds `wp_presentation` on a private
-Wayland event queue, takes the exact `wl_surface` of the Umbra `QQuickWindow`
+Wayland event queue, takes the exact `wl_surface` of the Limiar `QQuickWindow`
 through Qt's QPA native interface, and creates one feedback object for the
 next commit after `SessionLaunchGate` has seen two swapped frames of the
 opaque black hold. Only `presented` for that token opens the gate; a missing
@@ -405,13 +405,13 @@ Manual physical/VM-console input, separately from synthesized tests:
   mouse pointer/click; field focus; submit button; failure focus; retry; logout
   and next login;
 - the expected keyboard layout, including symbols in the test password;
-- approximate VM boot → Umbra, compositor start → first frame, idle/auth CPU,
+- approximate VM boot → Limiar, compositor start → first frame, idle/auth CPU,
   RSS for greetd/Cage/Quickshell, Qt renderer warnings and available frame
   cadence.
 
 Treat CPU and frame numbers as regression checks for this VM only. The virtual
 GPU is not representative of the host's NVIDIA GPU. Preserve the approved
-Umbra planet, rings, shader, typography, layout, FAILURE and SUCCESS timing;
+Limiar planet, rings, shader, typography, layout, FAILURE and SUCCESS timing;
 record any objective font/DPI/input defect before changing visuals.
 
 ## Current repository and host safety

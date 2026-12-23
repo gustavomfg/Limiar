@@ -1,4 +1,4 @@
-# UMBRA 0.6 — isolated greeter harness
+# LIMIAR 0.6 — isolated greeter harness
 
 > **Nota visual (dezembro de 2026):** este relatório é anterior ao design "relógio janela". Menções ao planeta orbital, ao shader `pulse.frag`/QSB, a `CosmicScene`, `AuthPanel` ou ao frame final preto descrevem a interface antiga; veja o [DESIGN.md](../DESIGN.md). O comportamento de autenticação, catálogo e launch gate continua valendo.
 
@@ -12,7 +12,7 @@
 
 ## 1. Objetivo e resultado
 
-Provar que Umbra consegue carregar em um **socket Wayland próprio**, fornecido por um compositor aninhado, com `HOME`, runtime, cache e D-Bus de sessão separados. O cliente Quickshell lê uma cópia staged em `/tmp/nocturne-isolated.*/stage`, não o projeto como configuração runtime. A UI usa fixtures de usuário/sessão/status e `MockAuthenticator`; não há greetd, PAM nem lançamento de Hyprland.
+Provar que Limiar consegue carregar em um **socket Wayland próprio**, fornecido por um compositor aninhado, com `HOME`, runtime, cache e D-Bus de sessão separados. O cliente Quickshell lê uma cópia staged em `/tmp/limiar-isolated.*/stage`, não o projeto como configuração runtime. A UI usa fixtures de usuário/sessão/status e `MockAuthenticator`; não há greetd, PAM nem lançamento de Hyprland.
 
 **Resultado demonstrado:** KWin Wayland aninhado abriu socket isolado; Quickshell carregou a UI; o shader QSB renderizou com OpenGL na NVIDIA RTX 4060; IDLE, AUTH, FAILURE e preto final de SUCCESS foram capturados pelo próprio Qt; a suíte QML completa passou **30/30** sob Qt Wayland nesse socket, com Quickshell concorrente. A captura Qt de IDLE teve glifos inconsistentes em algumas execuções (seção 16), então ela não prova sozinha a composição final da janela. **Isso ainda não prova greeter pré-login real:** o KWin aninhado depende do socket Wayland e da GPU da sessão host, e os processos continuam sob o usuário de desenvolvimento.
 
@@ -28,7 +28,7 @@ Essa escolha é pragmática para **provar a UI agora**, não uma decisão de com
 |---|---:|---|---|---|
 | KWin Wayland | Sim | **Provado** com socket e outputs próprios | Mesmo compositor da tela PLM; flags explícitas; foco/mouse/teclado via Qt Wayland | Grande; depende de partes KDE; nested não prova DRM/seat; multimonitor ainda exige política. |
 | Hyprland | Sim | Tecnicamente possível, não executado como segunda sessão | Familiar e aceleração disponível | Config pessoal, plugins/serviços e complexidade de uma segunda sessão; prova menos o isolamento desejado. |
-| Cage | Não | Upstream descreve uso kiosk/nested | Pequeno e apropriado para um greeter dedicado | Não instalado; comportamento multimonitor e compatibilidade Umbra não comprovados. |
+| Cage | Não | Upstream descreve uso kiosk/nested | Pequeno e apropriado para um greeter dedicado | Não instalado; comportamento multimonitor e compatibilidade Limiar não comprovados. |
 | Weston | Não | Compositor de referência com backend Wayland | Boa plataforma de diagnóstico | Não instalado; não justifica instalação no host só para esta fase. |
 | Sway/labwc/wayfire/gamescope | Não encontrados | Desconhecido nesta máquina | Alternativas possíveis | Sem binário local; custo/configuração não justificados para o experimento. |
 
@@ -36,7 +36,7 @@ Os critérios considerados foram entrada, fullscreen, socket próprio, outputs, 
 
 ## 4. Evidência da escolha
 
-Um probe inicial com `kwin_wayland --wayland-display <socket-host> --socket wayland-nocturne-probe` criou o socket no runtime temporário; `wayland-info` conectou a ele e listou `wl_compositor`, `wl_seat` e `wl_output`. O socket host permaneceu presente. O harness repetiu esse resultado em todas as execuções normais. Com `--outputs 2`, `wayland-info` enumerou **WL-0 e WL-1**.
+Um probe inicial com `kwin_wayland --wayland-display <socket-host> --socket wayland-limiar-probe` criou o socket no runtime temporário; `wayland-info` conectou a ele e listou `wl_compositor`, `wl_seat` e `wl_output`. O socket host permaneceu presente. O harness repetiu esse resultado em todas as execuções normais. Com `--outputs 2`, `wayland-info` enumerou **WL-0 e WL-1**.
 
 `--width 1280 --height 720` é pedido ao KWin, mas o Hyprland host redimensionou sua janela aninhada; o primeiro output efetivo observado foi **931×996**. Com duas janelas de output, cada uma apareceu como **931×491**. Não tratar os argumentos de tamanho do nested como prova de render a 1280×720 ou de policy final de monitores.
 
@@ -45,7 +45,7 @@ Um probe inicial com `kwin_wayland --wayland-display <socket-host> --socket wayl
 ```mermaid
 flowchart TD
     host[Hyprland atual / socket host] --> nested[KWin Wayland nested / processo próprio]
-    nested --> socket[Socket wayland-umbra no runtime temporário]
+    nested --> socket[Socket wayland-limiar no runtime temporário]
     socket --> qs[Quickshell / shell.qml de harness em /tmp]
     stage[production-root local / QML visual + assets + QSB] --> copy[Cópia temporária verificada por SHA256]
     copy --> qs
@@ -67,10 +67,10 @@ O script constrói explicitamente o ambiente de KWin/Quickshell com `env -i` **d
 
 | Variável/recurso | Classe | Valor no harness / motivo |
 |---|---|---|
-| `XDG_RUNTIME_DIR` | REQUIRED | `/tmp/nocturne-isolated.*/runtime`, modo 0700; contém socket Wayland filho e bus opcional. |
-| `WAYLAND_DISPLAY` para Quickshell | REQUIRED | `wayland-umbra`; distinto do `wayland-1` host observado. KWin recebe caminho absoluto do socket host por `--wayland-display`. |
+| `XDG_RUNTIME_DIR` | REQUIRED | `/tmp/limiar-isolated.*/runtime`, modo 0700; contém socket Wayland filho e bus opcional. |
+| `WAYLAND_DISPLAY` para Quickshell | REQUIRED | `wayland-limiar`; distinto do `wayland-1` host observado. KWin recebe caminho absoluto do socket host por `--wayland-display`. |
 | `HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` | REQUIRED/CONTROLLED | Diretórios temporários próprios; impedem leitura de dotfiles/config/cache do usuário no runtime do cliente. O projeto é lido apenas para staging. |
-| `USER`, `LOGNAME` | CONTROLLED | `nocturne-harness`; o usuário **alvo** exibido vem de `MockIdentity`, não dessas variáveis. UID do processo continua sendo o da conta que executa o harness. |
+| `USER`, `LOGNAME` | CONTROLLED | `limiar-harness`; o usuário **alvo** exibido vem de `MockIdentity`, não dessas variáveis. UID do processo continua sendo o da conta que executa o harness. |
 | `PATH` | REQUIRED | `/usr/bin:/bin`, sem executáveis de diretórios pessoais. |
 | `XDG_DATA_DIRS`, `XDG_CONFIG_DIRS` | REQUIRED/QUESTIONABLE | `/usr/local/share:/usr/share`, `/etc/xdg` para módulos/fontes/config de sistema. Ainda há leitura de configuração global. |
 | `QT_QPA_PLATFORM` | REQUIRED | `wayland`; impede backend xcb/offscreen acidental. |
@@ -81,7 +81,7 @@ O script constrói explicitamente o ambiente de KWin/Quickshell com `env -i` **d
 | `DBUS_SESSION_BUS_ADDRESS` | OPTIONAL | Socket de `dbus-daemon` privado. `--no-session-bus` remove a variável **e não inicia bus**. |
 | `DISPLAY`, `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION` | PREVIEW-ONLY/OMITTED | O harness não depende do X11 nem de identidade da sessão Hyprland. |
 | `QT_PLUGIN_PATH`, `QML_IMPORT_PATH`, `LD_*`, `FONTCONFIG_*` pessoais | UNSAFE/OMITTED | Qt, QML, drivers e fontes vêm dos caminhos instalados de sistema. |
-| `NOCTURNE_*` de preview/capture/debug | PREVIEW-ONLY/OMITTED | Apenas opções `NOCTURNE_HARNESS_*` geradas pelo script são passadas ao shell de teste. |
+| `LIMIAR_*` de preview/capture/debug | PREVIEW-ONLY/OMITTED | Apenas opções `LIMIAR_HARNESS_*` geradas pelo script são passadas ao shell de teste. |
 | GPU/driver do host | UNKNOWN para pré-login | Renderer real no nested foi NVIDIA/OpenGL; DRM direto e conta de greeter continuam sem prova. |
 
 Esta classificação separa o que o **harness** requer do que será seguro **pré-login**: um runtime temporário sob a conta de desenvolvimento não equivale ao runtime de uma conta de greeter criada por logind.
@@ -90,7 +90,7 @@ Esta classificação separa o que o **harness** requer do que será seguro **pr�
 
 Binários usados já estavam instalados: `kwin_wayland`, `quickshell`, `dbus-daemon`, `setsid`, `rg`, ferramentas Qt, `glslangValidator`, `wayland-info`. Fontes globais resolvidas com `fc-match`: **Noto Sans**, **Adwaita Sans**, **Adwaita Mono**. Nenhuma fonte foi copiada/redistribuída.
 
-O inventário do código identificou dependências de `$USER`, `HOSTNAME`, `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION`, `NOCTURNE_CAPTURE_DIR`, `NOCTURNE_DEBUG`, `Pipewire`, `Networking` e `UPower`. As leituras de ambiente de preview agora ficam no `shell.qml` de desenvolvimento; `GreeterWindow` recebe identidade/status explicitamente. `SystemChrome` virou componente visual com propriedades de status. `LiveSystemStatus.qml` permanece **apenas** no preview da sessão atual e não é copiado para a staging tree. `CosmicScene` usa caminho relativo para QSB; icons/SVG também usam caminhos relativos. Os componentes staged não contêm paths pessoais absolutos.
+O inventário do código identificou dependências de `$USER`, `HOSTNAME`, `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION`, `LIMIAR_CAPTURE_DIR`, `LIMIAR_DEBUG`, `Pipewire`, `Networking` e `UPower`. As leituras de ambiente de preview agora ficam no `shell.qml` de desenvolvimento; `GreeterWindow` recebe identidade/status explicitamente. `SystemChrome` virou componente visual com propriedades de status. `LiveSystemStatus.qml` permanece **apenas** no preview da sessão atual e não é copiado para a staging tree. `CosmicScene` usa caminho relativo para QSB; icons/SVG também usam caminhos relativos. Os componentes staged não contêm paths pessoais absolutos.
 
 O runner lê os fontes do próprio diretório do projeto para gerar uma cópia em `/tmp`; isso **não é seguro nem suficiente para produção**. A produção futura exigirá assets de propriedade administrativa e uma conta de greeter dedicada, distinta da conta de desenvolvimento.
 
@@ -101,21 +101,21 @@ O runner lê os fontes do próprio diretório do projeto para gerar uma cópia e
 ```text
 production-root/
 ├── README.md
-├── etc/nocturne-greeter/README.md  (placeholder; não é configuração ativa)
-└── usr/share/nocturne-greeter/
+├── etc/limiar-greeter/README.md  (placeholder; não é configuração ativa)
+└── usr/share/limiar-greeter/
     ├── components/                   (QML visual e AuthenticatorBridge)
-    ├── assets/                       (SVG originais do Umbra)
+    ├── assets/                       (SVG originais do Limiar)
     ├── shaders/pulse.frag.qsb
     └── SHA256SUMS
 ```
 
 O script copia uma **lista permitida** de componentes, rejeita symlinks em assets e calcula hashes. O runner copia a árvore para `/tmp`, verifica os hashes e só então acrescenta `harness/shell.qml`, `MockAuthenticator`, `MockIdentity`, `HarnessScenario` e `HarnessMetrics` à **cópia temporária**. `production-root` não contém mock, `PreviewAuthenticator`, `PreviewCapture`, `LiveSystemStatus`, shell executável, greetd config ou PAM. Nada é escrito em `/usr` ou `/etc` reais. O diretório é uma simulação, **não um pacote instalável**.
 
-O snapshot anterior a 0.6 está em `backups/umbra-0.6-pre-harness/files/` com 38 arquivos e `SHA256SUMS` verificado. Para restaurar o preview anterior dentro do projeto, depois de fechar os previews, execute da raiz do projeto `sha256sum -c backups/umbra-0.6-pre-harness/SHA256SUMS` e `cp -a -- backups/umbra-0.6-pre-harness/files/. .`. Os novos arquivos de harness/documentação permanecem no disco, mas o shell e os componentes originais voltam; nenhum arquivo de login do host participa desse rollback.
+O snapshot anterior a 0.6 está em `backups/limiar-0.6-pre-harness/files/` com 38 arquivos e `SHA256SUMS` verificado. Para restaurar o preview anterior dentro do projeto, depois de fechar os previews, execute da raiz do projeto `sha256sum -c backups/limiar-0.6-pre-harness/SHA256SUMS` e `cp -a -- backups/limiar-0.6-pre-harness/files/. .`. Os novos arquivos de harness/documentação permanecem no disco, mas o shell e os componentes originais voltam; nenhum arquivo de login do host participa desse rollback.
 
 ## 9. Development vs production
 
-O preview original mantém `scripts/run-preview.sh`, `PreviewAuthenticator`, `Ctrl+Enter` de sucesso, `Ctrl+Q`, `PreviewCapture`, live status e variáveis `NOCTURNE_*`. A staging visual exclui esses adapters e o shell de preview. O harness tem **outro shell**, mock e fixtures adicionados somente no runtime temporário. `AuthPanel.previewShortcutsEnabled` é `false` por padrão e o shell do harness fixa `false`; `Ctrl+Enter` nele envia uma tentativa normal ao backend fake e **não** solicita sucesso de preview. O mock de sucesso é selecionado no processo de teste com `--mock-success` ou `--scenario success`.
+O preview original mantém `scripts/run-preview.sh`, `PreviewAuthenticator`, `Ctrl+Enter` de sucesso, `Ctrl+Q`, `PreviewCapture`, live status e variáveis `LIMIAR_*`. A staging visual exclui esses adapters e o shell de preview. O harness tem **outro shell**, mock e fixtures adicionados somente no runtime temporário. `AuthPanel.previewShortcutsEnabled` é `false` por padrão e o shell do harness fixa `false`; `Ctrl+Enter` nele envia uma tentativa normal ao backend fake e **não** solicita sucesso de preview. O mock de sucesso é selecionado no processo de teste com `--mock-success` ou `--scenario success`.
 
 **Limite explícito:** alguns métodos de compatibilidade de preview e a camada de debug condicional ainda existem nos componentes visuais compartilhados. Não há um entrypoint de produção real nem pacote pronto para instalar. Antes de produzir pacote 0.7+, será necessário retirar a API de preview do artefato final ou provar por inspeção/empacotamento que nenhuma rota de bypass está alcançável. Nenhuma flag desta fase deve ser interpretada como segurança de autenticação real.
 
@@ -127,7 +127,7 @@ O bridge atual só apresenta **prompt secreto** na UI existente. Prompts visíve
 
 ## 11. Mock backend e identidade
 
-`MockAuthenticator` emite um prompt secreto, descarta a resposta sem guardá-la/logá-la e após 360 ms emite falha por padrão ou `readyToLaunch` de teste. Cancelamento interrompe o timer e previne callback tardio. `MockIdentity` distingue `userId="umbra-fixture"` de `displayName="Nocturne User"`, usa `sessionId="hyprland-mock"` e fornece uma lista mock de sessões e capacidades power desabilitadas. A lista de sessões está modelada como fixture; **a UI ainda não permite selecioná-las**. Não se conclui usuário alvo a partir de `$USER`.
+`MockAuthenticator` emite um prompt secreto, descarta a resposta sem guardá-la/logá-la e após 360 ms emite falha por padrão ou `readyToLaunch` de teste. Cancelamento interrompe o timer e previne callback tardio. `MockIdentity` distingue `userId="limiar-fixture"` de `displayName="Limiar User"`, usa `sessionId="hyprland-mock"` e fornece uma lista mock de sessões e capacidades power desabilitadas. A lista de sessões está modelada como fixture; **a UI ainda não permite selecioná-las**. Não se conclui usuário alvo a partir de `$USER`.
 
 ## 12. D-Bus
 
@@ -284,8 +284,8 @@ test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
 command -v dbus-run-session; command -v setsid; command -v qmltestrunner; command -v qsb; command -v glslangValidator; command -v wayland-info
 dbus-daemon --help
 fc-match 'Noto Sans'; fc-match 'Adwaita Sans'; fc-match 'Adwaita Mono'
-XDG_RUNTIME_DIR=/tmp/nocturne-isolated.23duLt/runtime WAYLAND_DISPLAY=wayland-umbra wayland-info
-XDG_RUNTIME_DIR=/tmp/nocturne-isolated.LKiROy/runtime WAYLAND_DISPLAY=wayland-umbra wayland-info
+XDG_RUNTIME_DIR=/tmp/limiar-isolated.23duLt/runtime WAYLAND_DISPLAY=wayland-limiar wayland-info
+XDG_RUNTIME_DIR=/tmp/limiar-isolated.LKiROy/runtime WAYLAND_DISPLAY=wayland-limiar wayland-info
 ps -eo pid,ppid,pgid,comm,args
 ```
 
