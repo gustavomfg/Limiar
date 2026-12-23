@@ -4,15 +4,15 @@
 -- Carregue no ~/.config/caelestia/hypr-user.lua com pcall (sem o arquivo,
 -- nada acontece e o Hyprland segue normal):
 --
---     pcall(dofile, "<repo>/handoff/umbra-handoff.lua")
+--     pcall(dofile, "<repo>/handoff/limiar-handoff.lua")
 --
 -- 1. misc:background_color = cor média do wallpaper, lida de
---    /var/lib/umbra/wallpaper.color (sem o arquivo, a cor do Caelestia fica);
+--    /var/lib/limiar/wallpaper.color (sem o arquivo, a cor do Caelestia fica);
 -- 2. sem logo e sem splash do Hyprland;
--- 3. no hyprland.start, umbra-handoff pinta o wallpaper na camada
+-- 3. no hyprland.start, limiar-handoff pinta o wallpaper na camada
 --    background (Quickshell) até o Caelestia abrir o dele por cima.
 
-local state = os.getenv("UMBRA_STATE_DIR") or "/var/lib/umbra"
+local state = os.getenv("LIMIAR_STATE_DIR") or "/var/lib/limiar"
 
 -- Pasta deste arquivo, para achar o lançador ao lado dele.
 local here = "."
@@ -39,5 +39,5 @@ end
 hl.config({ misc = misc })
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("'" .. here:gsub("'", "'\\''") .. "/umbra-handoff'")
+    hl.exec_cmd("'" .. here:gsub("'", "'\\''") .. "/limiar-handoff'")
 end)

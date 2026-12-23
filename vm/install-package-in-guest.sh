@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Inside the disposable VM guest only: build the nocturne-greeter package as an
+# Inside the disposable VM guest only: build the limiar-greeter package as an
 # unprivileged user and install it with pacman. Refuses unless the real-login
-# VM guard passes. Also removes the earlier hand-installed 0.8 files.
+# VM guard passes.
 #
 #   sudo ./vm/install-package-in-guest.sh --confirm-real-login-vm BUILD_USER
 set -euo pipefail
@@ -18,17 +18,10 @@ if [[ $EUID -ne 0 ]]; then
     exit 2
 fi
 
-# 0.8 hand-installed files (not owned by any package).
-if ! pacman -Qo /usr/share/nocturne-greeter >/dev/null 2>&1; then
-    rm -rf -- /usr/share/nocturne-greeter /usr/lib/qt6/qml/Nocturne
-fi
-rm -f -- /etc/greetd/nocturne-umbra.toml /etc/systemd/system/greetd.service.d/nocturne-umbra.conf
-rmdir --ignore-fail-on-non-empty /etc/systemd/system/greetd.service.d 2>/dev/null || true
-
 work="$(runuser -u "$build_user" -- mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 tar -C "$project_root" --exclude=./build --exclude=./packaging/arch/pkg --exclude=./packaging/arch/src \
     --exclude='./packaging/arch/*.pkg.tar.*' -cf - . | runuser -u "$build_user" -- tar -C "$work" -xf -
 runuser -u "$build_user" -- bash -c "cd '$work/packaging/arch' && makepkg -f --noconfirm" >/dev/null
-pacman -U --noconfirm "$work"/packaging/arch/nocturne-greeter-*.pkg.tar.zst
+pacman -U --noconfirm "$work"/packaging/arch/limiar-greeter-*.pkg.tar.zst
 systemctl daemon-reload

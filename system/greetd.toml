@@ -1,9 +1,9 @@
-# Nocturne greeter for greetd. Installed by the nocturne-greeter package and
-# selected by greetd.service.d/nocturne-greeter.conf. The launcher checks Qt
+# Limiar greeter for greetd. Installed by the limiar-greeter package and
+# selected by greetd.service.d/limiar-greeter.conf. The launcher checks Qt
 # compatibility and offers agreety text login if a rebuild is needed.
 [terminal]
 vt = 1
 
 [default_session]
-command = "/usr/lib/nocturne-greeter/nocturne-greeter-start"
+command = "/usr/lib/limiar-greeter/limiar-greeter-start"
 user = "greeter"

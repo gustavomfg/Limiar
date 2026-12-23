@@ -3,7 +3,7 @@
 
 #include "presentationprobe.h"
 
-class NocturnePresentationPlugin : public QQmlExtensionPlugin {
+class LimiarPresentationPlugin : public QQmlExtensionPlugin {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID QQmlExtensionInterface_iid)
 

@@ -2,8 +2,8 @@
 set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-staging_parent="${NOCTURNE_STAGING_PARENT:-$project_root/production-root/usr/share}"
-staging_tree="$staging_parent/nocturne-greeter"
+staging_parent="${LIMIAR_STAGING_PARENT:-$project_root/production-root/usr/share}"
+staging_tree="$staging_parent/limiar-greeter"
 
 if [[ -L "$staging_tree" ]]; then
     printf 'Refusing a symlinked staging tree: %s\n' "$staging_tree" >&2
@@ -11,7 +11,7 @@ if [[ -L "$staging_tree" ]]; then
 fi
 
 mkdir -p "$staging_parent"
-build_tree="$(mktemp -d "$staging_parent/.nocturne-build.XXXXXX")"
+build_tree="$(mktemp -d "$staging_parent/.limiar-build.XXXXXX")"
 cleanup() {
     if [[ -d "$build_tree" ]]; then
         rm -r -- "$build_tree"

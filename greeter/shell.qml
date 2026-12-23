@@ -13,9 +13,9 @@ ShellRoot {
 
     property var presentationProbe: null
 
-    // NOCTURNE_LANGUAGE (en | pt-BR), else the locale in LANG.
+    // LIMIAR_LANGUAGE (en | pt-BR), else the locale in LANG.
     function interfaceLanguage() {
-        const chosen = Quickshell.env("NOCTURNE_LANGUAGE") || "";
+        const chosen = Quickshell.env("LIMIAR_LANGUAGE") || "";
         if (chosen === "en" || chosen === "pt-BR")
             return chosen;
         return (Quickshell.env("LANG") || "").startsWith("pt") ? "pt-BR" : "en";
@@ -24,10 +24,10 @@ ShellRoot {
     Component.onCompleted: {
         Quickshell.watchFiles = false;
         try {
-            presentationProbe = Qt.createQmlObject("import Nocturne.Presentation; PresentationProbe {}", root, "PresentationProbe");
+            presentationProbe = Qt.createQmlObject("import Limiar.Presentation; PresentationProbe {}", root, "PresentationProbe");
         } catch (error) {
             // Without the probe the launch gate stays blocked.
-            console.warn("nocturne-launch: presentation probe unavailable");
+            console.warn("limiar-launch: presentation probe unavailable");
         }
         // After the probe: copy must never stand between login and the gate.
         Strings.language = root.interfaceLanguage();
@@ -38,11 +38,11 @@ ShellRoot {
         function onReadyChanged() {
             if (!catalog.ready)
                 return;
-            console.info("nocturne-greeter: " + catalog.users.length + " user(s), " + catalog.sessions.length + " session(s)");
+            console.info("limiar-greeter: " + catalog.users.length + " user(s), " + catalog.sessions.length + " session(s)");
             if (catalog.sessions.length === 0)
-                console.warn("nocturne-greeter: no sessions in " + policy.sessionsFile + "; run nocturne-greeter-sessions as root");
+                console.warn("limiar-greeter: no sessions in " + policy.sessionsFile + "; run limiar-greeter-sessions as root");
             if (catalog.users.length === 0)
-                console.warn("nocturne-greeter: no login users found");
+                console.warn("limiar-greeter: no login users found");
         }
     }
 
@@ -89,11 +89,11 @@ ShellRoot {
         previewShortcutsEnabled: false
         capsLockOn: keyboard.capsLock
         keyboardLayout: keyboard.layout
-        reducedMotion: Quickshell.env("NOCTURNE_REDUCED_MOTION") === "1"
+        reducedMotion: Quickshell.env("LIMIAR_REDUCED_MOTION") === "1"
         // The greeter user cannot read anyone's home: a copy of the wallpaper
-        // lives in /var/lib/umbra (or UMBRA_WALLPAPER from the environment
+        // lives in /var/lib/limiar (or LIMIAR_WALLPAPER from the environment
         // file). Missing: pastel gradient.
-        wallpaper: Quickshell.env("UMBRA_WALLPAPER") || "/var/lib/umbra/current"
+        wallpaper: Quickshell.env("LIMIAR_WALLPAPER") || "/var/lib/limiar/current"
         powerUnavailableText: Strings.unavailable
         windowTitle: "Limiar"
         sessionOptions: catalog.sessions
@@ -122,13 +122,13 @@ ShellRoot {
         blackHeld: greeter.blackHeld
         probe: root.presentationProbe
         onTransition: marker => {
-            console.info("nocturne-launch: " + marker);
+            console.info("limiar-launch: " + marker);
             // Remember the choice before Greetd.launch(quit=true) can exit.
             if (marker === "success-finished")
                 catalog.save();
         }
         onBlocked: reason => {
-            console.warn("nocturne-launch: blocked: " + reason);
+            console.warn("limiar-launch: blocked: " + reason);
             restartTimer.restart();
         }
     }
@@ -137,7 +137,7 @@ ShellRoot {
         const command = policy.powerCommands[action];
         if (!policy.powerActionsEnabled || !command || powerProcess.running)
             return;
-        console.info("nocturne-greeter: power " + action);
+        console.info("limiar-greeter: power " + action);
         powerProcess.command = command;
         powerProcess.running = true;
     }
@@ -170,7 +170,7 @@ ShellRoot {
         interval: 400
         repeat: false
         onTriggered: {
-            console.info("nocturne-launch: greeter-restart");
+            console.info("limiar-launch: greeter-restart");
             boundary.cancelAttempt();
             Qt.quit();
         }

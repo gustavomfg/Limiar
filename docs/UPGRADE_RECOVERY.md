@@ -3,25 +3,25 @@
 ## Automatic rebuild
 
 After a Qt or Quickshell upgrade the pacman hook runs
-`/usr/lib/nocturne-greeter/nocturne-greeter-update --hook`. If the preflight
+`/usr/lib/limiar-greeter/limiar-greeter-update --hook`. If the preflight
 says the presentation module no longer loads, the helper rebuilds it from
-`/usr/src/nocturne-greeter` in a scratch directory as an unprivileged user,
+`/usr/src/limiar-greeter` in a scratch directory as an unprivileged user,
 runs the same preflight on the rebuilt copy, and only then swaps it in. A failed
 rebuild keeps the installed module and the text-login fallback below. The
 helper never restarts greetd, so the new module applies from the next login
 screen. It needs `gcc`, `pkgconf` and `wayland-protocols`, which the package
 depends on.
 
-Run it by hand with `sudo /usr/lib/nocturne-greeter/nocturne-greeter-update`;
+Run it by hand with `sudo /usr/lib/limiar-greeter/limiar-greeter-update`;
 add `--force` to rebuild even when the preflight passes. A Quickshell API
 change cannot be fixed by a rebuild: the preflight still fails and the text
 login stays until the greeter QML is updated.
 
 The presentation plugin uses Qt's QPA native interface. It must be rebuilt
 against the exact installed Qt version. The package records that version in
-`/usr/lib/qt6/qml/Nocturne/Presentation/qt-version`.
+`/usr/lib/qt6/qml/Limiar/Presentation/qt-version`.
 
-Before opening Cage, `nocturne-greeter-start` checks the version and loads the
+Before opening Cage, `limiar-greeter-start` checks the version and loads the
 exact plugin directory in a short-lived, offscreen Quickshell process. The
 normal check exits nonzero on failure; `--hook` reports the same warning but
 returns success because the pacman transaction has already completed.
@@ -36,11 +36,11 @@ after preflight still requires the independent TTY recovery procedure.
 
 ## Existing installations
 
-The package preserves `/etc/nocturne-greeter/greetd.toml`. If pacman creates a
+The package preserves `/etc/limiar-greeter/greetd.toml`. If pacman creates a
 `.pacnew`, merge it so `[default_session]` uses:
 
 ```toml
-command = "/usr/lib/nocturne-greeter/nocturne-greeter-start"
+command = "/usr/lib/limiar-greeter/limiar-greeter-start"
 user = "greeter"
 ```
 
@@ -53,9 +53,9 @@ Do not start or restart greetd from an active desktop while testing this.
 
 1. Keep the previous package file and the documented TTY recovery commands.
 2. After updating Qt or Quickshell the hook rebuilds the module itself. If it
-   could not, run `sudo /usr/lib/nocturne-greeter/nocturne-greeter-update` or
+   could not, run `sudo /usr/lib/limiar-greeter/limiar-greeter-update` or
    rebuild the package with `makepkg -sif`.
-3. Run `/usr/lib/nocturne-greeter/nocturne-greeter-check` and check its exit
+3. Run `/usr/lib/limiar-greeter/limiar-greeter-check` and check its exit
    status. Successful offscreen loading does not prove DRM or frame delivery.
 4. From a disposable VM or a maintenance TTY, verify login/logout, then reboot.
 5. If needed, restore a matching Qt/plugin package set or rebuild against the

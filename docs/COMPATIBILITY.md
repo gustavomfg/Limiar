@@ -67,16 +67,16 @@ No additional laptop or power-inhibitor certification is claimed.
 
 ## Monitor and keyboard configuration
 
-The greeter uses **one output**. Set `NOCTURNE_OUTPUT` to a connector name
+The greeter uses **one output**. Set `LIMIAR_OUTPUT` to a connector name
 advertised by the greeter's compositor. If absent or disconnected, it picks
 an output at (0,0), then the first connector in name order. Cage can expose
 different connector names than the desktop compositor. The journal records
-`nocturne-display: <connector> outputs=<count> scale=<ratio>` without serials.
+`limiar-display: <connector> outputs=<count> scale=<ratio>` without serials.
 
 For example, edit the preserved greetd config during a maintenance window:
 
 ```toml
-command = "env NOCTURNE_OUTPUT=DP-1 XKB_DEFAULT_LAYOUT=br /usr/lib/nocturne-greeter/nocturne-greeter-start"
+command = "env LIMIAR_OUTPUT=DP-1 XKB_DEFAULT_LAYOUT=br /usr/lib/limiar-greeter/limiar-greeter-start"
 ```
 
 `XKB_DEFAULT_LAYOUT`, `XKB_DEFAULT_VARIANT` and `XKB_DEFAULT_OPTIONS` configure
