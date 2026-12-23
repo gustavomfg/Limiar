@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // Interface copy in English and Brazilian Portuguese. The shell sets
-// `language` from NOCTURNE_LANGUAGE (or LANG); PAM messages and user or
+// `language` from LIMIAR_LANGUAGE (or LANG); PAM messages and user or
 // session names are shown as received.
 QtObject {
     property string language: "en"
@@ -34,6 +34,6 @@ QtObject {
     readonly property string unavailable: pt ? "Indisponível" : "Unavailable"
     readonly property string session: pt ? "Sessão" : "Session"
     readonly property string noUsers: pt ? "Nenhum usuário de login encontrado." : "No login users were found."
-    readonly property string noSessions: pt ? "Nenhuma sessão disponível. Um administrador precisa executar nocturne-greeter-sessions." : "No sessions are available. An administrator must run nocturne-greeter-sessions."
-    readonly property string presentationMissing: pt ? "Login indisponível: o módulo de apresentação não carregou. Recompile o nocturne-greeter." : "Sign-in is unavailable: the presentation module did not load. Rebuild nocturne-greeter."
+    readonly property string noSessions: pt ? "Nenhuma sessão disponível. Um administrador precisa executar limiar-greeter-sessions." : "No sessions are available. An administrator must run limiar-greeter-sessions."
+    readonly property string presentationMissing: pt ? "Login indisponível: o módulo de apresentação não carregou. Recompile o limiar-greeter." : "Sign-in is unavailable: the presentation module did not load. Rebuild limiar-greeter."
 }

@@ -14,10 +14,10 @@ for size in 1280x720 1920x1080 2560x1440 3440x1440; do
         states+=(wake wake-middle return-middle typing typing-long authenticating failure collapse black power session)
     fi
     for state in "${states[@]}"; do
-        NOCTURNE_LANGUAGE="${NOCTURNE_LANGUAGE:-pt-BR}" NOCTURNE_USER_NAME="${NOCTURNE_USER_NAME:-Ana Lima}" \
+        LIMIAR_LANGUAGE="${LIMIAR_LANGUAGE:-pt-BR}" LIMIAR_USER_NAME="${LIMIAR_USER_NAME:-Ana Lima}" \
             XKB_DEFAULT_LAYOUT="${XKB_DEFAULT_LAYOUT:-us,br}" \
-            NOCTURNE_WINDOWED=0 NOCTURNE_WIDTH="${size%x*}" NOCTURNE_HEIGHT="${size#*x}" \
-            NOCTURNE_CAPTURE_DIR="$output_dir" NOCTURNE_CAPTURE_STATE="$state" \
+            LIMIAR_WINDOWED=0 LIMIAR_WIDTH="${size%x*}" LIMIAR_HEIGHT="${size#*x}" \
+            LIMIAR_CAPTURE_DIR="$output_dir" LIMIAR_CAPTURE_STATE="$state" \
             "$project_root/scripts/run-preview.sh"
     done
 done

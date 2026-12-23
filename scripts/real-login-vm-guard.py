@@ -18,8 +18,8 @@ from pathlib import Path
 from typing import Callable
 
 
-MARKER_PATH = Path("/etc/nocturne-greeter/real-login-vm-0.8")
-MARKER_CONTENT = "NOCTURNE_REAL_LOGIN_VM=0.8\n"
+MARKER_PATH = Path("/etc/limiar-greeter/real-login-vm-0.8")
+MARKER_CONTENT = "LIMIAR_REAL_LOGIN_VM=0.8\n"
 ALLOWED_VIRTUALIZERS = frozenset({"kvm", "qemu"})
 
 
@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--confirm-real-login-vm",
         action="store_true",
-        help="confirm that this is the disposable Nocturne 0.8 VM",
+        help="confirm that this is the disposable Limiar 0.8 VM",
     )
     parser.add_argument("--dry-run", action="store_true", help="with --bootstrap, verify only and write nothing")
     args = parser.parse_args(argv)

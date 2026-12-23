@@ -9,6 +9,6 @@ Target = quickshell-git
 Target = noctalia-qs
 
 [Action]
-Description = Keeping the Nocturne presentation module in step with Qt...
+Description = Keeping the Limiar presentation module in step with Qt...
 When = PostTransaction
-Exec = /usr/lib/nocturne-greeter/nocturne-greeter-update --hook
+Exec = /usr/lib/limiar-greeter/limiar-greeter-update --hook

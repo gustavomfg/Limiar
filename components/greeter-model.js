@@ -2,7 +2,7 @@
 
 // Pure parsers for the pre-login identity model. Inputs come from root-owned
 // files (/etc/passwd, /etc/login.defs, the session catalog written by
-// nocturne-greeter-sessions) and the greeter's own state file. Nothing here
+// limiar-greeter-sessions) and the greeter's own state file. Nothing here
 // executes anything; callers decide what to launch.
 
 const NON_LOGIN_SHELLS = ["/usr/bin/nologin", "/sbin/nologin", "/usr/sbin/nologin", "/bin/false", "/usr/bin/false", "/bin/true", "/usr/bin/true"];

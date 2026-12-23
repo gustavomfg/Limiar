@@ -5,7 +5,7 @@ import "../harness/mock"
 
 TestCase {
     id: testCase
-    name: "NocturneLaunchGate"
+    name: "LimiarLaunchGate"
     when: windowShown
     visible: true
     width: 600

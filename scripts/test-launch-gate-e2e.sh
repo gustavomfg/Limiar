@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end launch gate check: greeter/shell.qml (pre-login entrypoint) in a
 # headless Cage, real Quickshell Greetd API, local IPC fixture, and the real
-# Nocturne.Presentation probe. The fixture acknowledges start_session but has
+# Limiar.Presentation probe. The fixture acknowledges start_session but has
 # no code that executes a command. Expected order in the greeter log:
 #   success-finished → black-commit-armed → black-commit-presented → launch-requested
 # and Quickshell exits after the launch acknowledgement.
@@ -16,12 +16,12 @@ fi
 
 resource_root="$project_root"
 greeter_entry="$project_root/greeter/shell.qml"
-probe_module="$project_root/build/qml/Nocturne/Presentation"
-if [[ -n "${NOCTURNE_TEST_INSTALL_ROOT:-}" ]]; then
-    resource_root="$NOCTURNE_TEST_INSTALL_ROOT/usr/share/nocturne-greeter"
+probe_module="$project_root/build/qml/Limiar/Presentation"
+if [[ -n "${LIMIAR_TEST_INSTALL_ROOT:-}" ]]; then
+    resource_root="$LIMIAR_TEST_INSTALL_ROOT/usr/share/limiar-greeter"
     greeter_entry="$resource_root/shell.qml"
-    probe_module="$NOCTURNE_TEST_INSTALL_ROOT/usr/lib/qt6/qml/Nocturne/Presentation"
-elif ((with_probe)) && [[ ! -f "$probe_module/libnocturnepresentation.so" ]]; then
+    probe_module="$LIMIAR_TEST_INSTALL_ROOT/usr/lib/qt6/qml/Limiar/Presentation"
+elif ((with_probe)) && [[ ! -f "$probe_module/liblimiarpresentation.so" ]]; then
     "$project_root/scripts/build-presentation-probe.sh" >/dev/null
 fi
 
@@ -56,7 +56,7 @@ printf 'fixture-host\n' > "$run_root/fixture/hostname"
 cat > "$run_root/fixture/sessions.json" <<'JSON'
 {"version": 1, "sessions": [
   {"id": "alpha", "name": "Alpha", "command": ["/usr/bin/true"], "desktopNames": ["Alpha"], "type": "wayland"},
-  {"id": "fixture-session", "name": "Fixture session", "command": ["/usr/bin/false", "nocturne-fixture-session"], "desktopNames": ["Fixture", "Nocturne"], "type": "wayland"}
+  {"id": "fixture-session", "name": "Fixture session", "command": ["/usr/bin/false", "limiar-fixture-session"], "desktopNames": ["Fixture", "Limiar"], "type": "wayland"}
 ]}
 JSON
 # Last selection picks the second session; the default user is the first.
@@ -74,8 +74,8 @@ if sys.argv[3] == "1":
     probe = 'import "' + uri + '" as Presentation; Presentation.PresentationProbe {}'
 else:
     # An installed module must not defeat the missing-probe fault injection.
-    probe = 'import Nocturne.AbsentPresentationForTest; PresentationProbe {}'
-source = source.replace('"import Nocturne.Presentation; PresentationProbe {}"', json.dumps(probe))
+    probe = 'import Limiar.AbsentPresentationForTest; PresentationProbe {}'
+source = source.replace('"import Limiar.Presentation; PresentationProbe {}"', json.dumps(probe))
 driver = "\n    E2EDriver {\n        controller: greeter.controller\n        authPanel: greeter.authPanel\n        chrome: greeter.chrome\n    }\n}\n"
 open(sys.argv[2], "w", encoding="utf-8").write(source[:-1] + driver)
 PY
@@ -110,7 +110,7 @@ kill -TERM "$fixture_pid" 2>/dev/null || true
 wait "$fixture_pid" 2>/dev/null || true
 fixture_pid=''
 
-grep -E 'nocturne-launch|e2e:' "$run_root/greeter.log" | sed 's/\x1b\[[0-9;]*m//g' || true
+grep -E 'limiar-launch|e2e:' "$run_root/greeter.log" | sed 's/\x1b\[[0-9;]*m//g' || true
 if grep -q 'fixture-response' "$run_root/greeter.log"; then
     printf 'FAIL: the authentication response appeared in the greeter log\n' >&2
     exit 1
@@ -124,7 +124,7 @@ log = re.sub(r"\x1b\[[0-9;]*m", "", open(sys.argv[2], encoding="utf-8", errors="
 if "e2e: top controls visible" not in log:
     raise SystemExit("FAIL: production top controls were not verified")
 with_probe = sys.argv[3] == "1"
-markers = re.findall(r"nocturne-launch: ([a-z-]+)", log)
+markers = re.findall(r"limiar-launch: ([a-z-]+)", log)
 print("Fixture: create_session={create_session} start_session={start_session}".format(**status))
 print("Cage/Quickshell exit status: " + sys.argv[4])
 
@@ -134,9 +134,9 @@ if with_probe:
         raise SystemExit("FAIL: unexpected marker order: %r" % markers)
     if status.get("start_session") != 1:
         raise SystemExit("FAIL: expected exactly one start_session")
-    if status.get("start_session_cmd") != ["/usr/bin/false", "nocturne-fixture-session"]:
+    if status.get("start_session_cmd") != ["/usr/bin/false", "limiar-fixture-session"]:
         raise SystemExit("FAIL: start_session argv was not the selected catalog session")
-    expected_env = ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=fixture-session", "XDG_CURRENT_DESKTOP=Fixture:Nocturne"]
+    expected_env = ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=fixture-session", "XDG_CURRENT_DESKTOP=Fixture:Limiar"]
     if status.get("start_session_env") != expected_env:
         raise SystemExit("FAIL: unexpected session environment: %r" % status.get("start_session_env"))
     state = json.load(open(sys.argv[5], encoding="utf-8"))

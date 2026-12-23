@@ -39,9 +39,9 @@ def main():
     print(json.dumps({
         'os': platform.freedesktop_os_release().get('PRETTY_NAME', 'Linux'),
         'kernel': platform.release(), 'architecture': platform.machine(),
-        'packages': command(['pacman', '-Q', 'nocturne-greeter', 'qt6-base', 'qt6-declarative', 'qt6-wayland', 'quickshell', 'greetd', 'greetd-agreety', 'cage', 'mesa']),
+        'packages': command(['pacman', '-Q', 'limiar-greeter', 'qt6-base', 'qt6-declarative', 'qt6-wayland', 'quickshell', 'greetd', 'greetd-agreety', 'cage', 'mesa']),
         'gpus': gpus, 'connectors': connectors,
-        'configured_environment': {key: os.environ.get(key) for key in ['NOCTURNE_OUTPUT', 'XKB_DEFAULT_LAYOUT', 'XKB_DEFAULT_VARIANT', 'XKB_DEFAULT_OPTIONS', 'QT_SCALE_FACTOR']},
+        'configured_environment': {key: os.environ.get(key) for key in ['LIMIAR_OUTPUT', 'XKB_DEFAULT_LAYOUT', 'XKB_DEFAULT_VARIANT', 'XKB_DEFAULT_OPTIONS', 'QT_SCALE_FACTOR']},
         'note': 'Inventory only. This does not validate login, connected-screen focus, keyboard mapping, or GPU rendering.'
     }, indent=2))
 

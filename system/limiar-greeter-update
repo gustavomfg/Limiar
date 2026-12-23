@@ -1,27 +1,27 @@
 #!/bin/bash
-# Keeps the Nocturne presentation module in step with the installed Qt.
+# Keeps the Limiar presentation module in step with the installed Qt.
 #
 # The module uses Qt's QPA native interface, so it only loads with the exact Qt
 # build it was compiled for. This helper runs after Qt/Quickshell upgrades (the
 # pacman hook) and, when the preflight says the module no longer loads, rebuilds
-# it from /usr/src/nocturne-greeter in a scratch directory as an unprivileged
+# it from /usr/src/limiar-greeter in a scratch directory as an unprivileged
 # user, verifies the rebuilt copy with the same preflight, and only then swaps
 # it in. A failed rebuild leaves the installed module, and the agreety text
 # login fallback, exactly as they were. It never restarts greetd.
 #
 #   --hook           never fail the pacman transaction (always exit 0)
 #   --force          rebuild even if the preflight already passes
-#   --module-dir P   installed module (default /usr/lib/qt6/qml/Nocturne/Presentation)
-#   --src-dir P      tree holding presentation/ and scripts/ (default /usr/src/nocturne-greeter)
-#   --check-cmd P    preflight command (default /usr/lib/nocturne-greeter/nocturne-greeter-check)
+#   --module-dir P   installed module (default /usr/lib/qt6/qml/Limiar/Presentation)
+#   --src-dir P      tree holding presentation/ and scripts/ (default /usr/src/limiar-greeter)
+#   --check-cmd P    preflight command (default /usr/lib/limiar-greeter/limiar-greeter-check)
 #   --build-user U   unprivileged build user, or "none" (default nobody)
 set -uo pipefail
 
 hook=0
 force=0
-module_dir=/usr/lib/qt6/qml/Nocturne/Presentation
-src_dir=/usr/src/nocturne-greeter
-check_cmd=/usr/lib/nocturne-greeter/nocturne-greeter-check
+module_dir=/usr/lib/qt6/qml/Limiar/Presentation
+src_dir=/usr/src/limiar-greeter
+check_cmd=/usr/lib/limiar-greeter/limiar-greeter-check
 build_user=nobody
 while (($#)); do
     case "$1" in
@@ -35,9 +35,9 @@ while (($#)); do
     esac
 done
 
-say() { printf '%s\n' "nocturne-greeter: $1"; }
+say() { printf '%s\n' "limiar-greeter: $1"; }
 fail() {
-    printf '%s\n' "nocturne-greeter: $1" >&2
+    printf '%s\n' "limiar-greeter: $1" >&2
     printf '%s\n' 'Text login (agreety) stays available. To restore the graphical login by hand: cd packaging/arch && makepkg -sif' >&2
     if ((hook)); then exit 0; fi
     exit 1
@@ -56,7 +56,7 @@ fi
 build_script="$src_dir/scripts/build-presentation-probe.sh"
 [[ -x "$build_script" && -d "$src_dir/presentation" ]] || fail "build sources are missing in $src_dir"
 
-work="$(mktemp -d /var/tmp/nocturne-greeter-update.XXXXXX)" || fail 'cannot create a scratch directory'
+work="$(mktemp -d /var/tmp/limiar-greeter-update.XXXXXX)" || fail 'cannot create a scratch directory'
 trap 'rm -rf -- "$work"' EXIT
 chmod 700 "$work"
 runner=()
@@ -68,12 +68,12 @@ fi
 
 # Compile as the unprivileged user; the log is written by root outside its reach.
 build_log="$work/build.log"
-if ! "${runner[@]}" env HOME="$work" NOCTURNE_BUILD_DIR="$work/build" timeout 300 "$build_script" >"$build_log" 2>&1; then
+if ! "${runner[@]}" env HOME="$work" LIMIAR_BUILD_DIR="$work/build" timeout 300 "$build_script" >"$build_log" 2>&1; then
     tail -8 "$build_log" >&2
     fail 'rebuilding the presentation module failed (are gcc, pkgconf and wayland-protocols installed?)'
 fi
-new_module="$work/build/qml/Nocturne/Presentation"
-for file in libnocturnepresentation.so qmldir qt-version; do
+new_module="$work/build/qml/Limiar/Presentation"
+for file in liblimiarpresentation.so qmldir qt-version; do
     [[ -s "$new_module/$file" ]] || fail "the rebuild did not produce $file"
 done
 
@@ -84,11 +84,11 @@ if ! verify_out="$("$check_cmd" --module-dir "$new_module" 2>&1)"; then
 fi
 
 parent="$(dirname -- "$module_dir")"
-staging="$parent/.nocturne-presentation.new"
-backup="$parent/.nocturne-presentation.old"
+staging="$parent/.limiar-presentation.new"
+backup="$parent/.limiar-presentation.old"
 rm -rf -- "$staging" "$backup"
 install -d -m755 "$staging" || fail 'cannot stage the rebuilt module'
-for file in libnocturnepresentation.so qmldir qt-version; do
+for file in liblimiarpresentation.so qmldir qt-version; do
     install -m644 "$new_module/$file" "$staging/$file" || { rm -rf -- "$staging"; fail "cannot stage $file"; }
 done
 if [[ -e "$module_dir" ]]; then
