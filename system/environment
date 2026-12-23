@@ -1,4 +1,4 @@
-# Environment for the Nocturne greeter (Cage and Quickshell).
+# Environment for the Limiar greeter (Cage and Quickshell).
 #
 # Match the pointer to your desktop session so the cursor does not change
 # when the session starts. Only the keys below are read; values are unquoted.
@@ -12,7 +12,7 @@
 #XKB_DEFAULT_VARIANT=abnt2
 #
 # Interface language: en or pt-BR (default follows LANG).
-#NOCTURNE_LANGUAGE=pt-BR
+#LIMIAR_LANGUAGE=pt-BR
 #
 # 1 keeps the planet still (state transitions still play).
-#NOCTURNE_REDUCED_MOTION=1
+#LIMIAR_REDUCED_MOTION=1

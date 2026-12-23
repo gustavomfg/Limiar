@@ -7,7 +7,7 @@ import Quickshell.Wayland
 
 ShellRoot {
     id: shell
-    readonly property string wallpaper: Quickshell.env("UMBRA_HANDOFF_WALLPAPER") || ""
+    readonly property string wallpaper: Quickshell.env("LIMIAR_HANDOFF_WALLPAPER") || ""
 
     Variants {
         model: Quickshell.screens
@@ -15,7 +15,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             WlrLayershell.layer: WlrLayer.Background
-            WlrLayershell.namespace: "umbra-handoff"
+            WlrLayershell.namespace: "limiar-handoff"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }

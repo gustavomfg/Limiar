@@ -15,11 +15,11 @@ import "theme"
 // the session. Hyprland's first frame paints the same wallpaper.
 FloatingWindow {
     id: window
-    property string preferredOutput: Quickshell.env("NOCTURNE_OUTPUT") || ""
+    property string preferredOutput: Quickshell.env("LIMIAR_OUTPUT") || ""
     readonly property var primaryScreen: Model.selectScreen(Quickshell.screens, preferredOutput)
     onPrimaryScreenChanged: {
         if (primaryScreen)
-            console.info("nocturne-display: " + primaryScreen.name + " outputs=" + Quickshell.screens.length
+            console.info("limiar-display: " + primaryScreen.name + " outputs=" + Quickshell.screens.length
                          + " scale=" + primaryScreen.devicePixelRatio);
     }
     property bool windowedPreview: false

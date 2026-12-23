@@ -4,7 +4,7 @@
 set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-run_root="$(mktemp -d "${TMPDIR:-/tmp}/nocturne-greetd-adapter.XXXXXX")"
+run_root="$(mktemp -d "${TMPDIR:-/tmp}/limiar-greetd-adapter.XXXXXX")"
 trap 'rm -r -- "$run_root"' EXIT
 
 mkdir "$run_root/components"

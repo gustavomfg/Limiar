@@ -3,7 +3,7 @@
 # Every normal invocation returns nonzero when rebuilding is required.
 set -euo pipefail
 hook=0
-module_dir=/usr/lib/qt6/qml/Nocturne/Presentation
+module_dir=/usr/lib/qt6/qml/Limiar/Presentation
 while (($#)); do
     case "$1" in
         --hook) hook=1; shift ;;
@@ -13,8 +13,8 @@ while (($#)); do
     esac
 done
 fail() {
-    printf '%s\n' "nocturne-greeter: $1" >&2
-    printf '%s\n' 'Run sudo /usr/lib/nocturne-greeter/nocturne-greeter-update, or rebuild and reinstall nocturne-greeter (makepkg -sif). Text login is available through agreety until then.' >&2
+    printf '%s\n' "limiar-greeter: $1" >&2
+    printf '%s\n' 'Run sudo /usr/lib/limiar-greeter/limiar-greeter-update, or rebuild and reinstall limiar-greeter (makepkg -sif). Text login is available through agreety until then.' >&2
     if ((hook)); then exit 0; else exit 1; fi
 }
 [[ -r "$module_dir/qt-version" ]] || fail 'presentation build metadata is missing'
@@ -46,4 +46,4 @@ if grep -qiE 'not installed|cannot load|failed|is not a type|ERROR' <<< "$output
     printf '%s\n' "$output" | tail -8 >&2
     fail 'presentation module or Quickshell API failed to load'
 fi
-echo 'nocturne-greeter: presentation module and Qt version OK'
+echo 'limiar-greeter: presentation module and Qt version OK'

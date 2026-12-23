@@ -21,7 +21,7 @@ FocusScope {
     property real scaleFactor: 1
     property bool capsLockOn: false
     property bool previewShortcutsEnabled: false
-    // NOCTURNE_REDUCED_MOTION: the caret stays solid instead of blinking.
+    // LIMIAR_REDUCED_MOTION: the caret stays solid instead of blinking.
     property bool reducedMotion: false
     property alias inputField: field
     signal userCycleRequested

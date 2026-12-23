@@ -122,7 +122,7 @@ fi
 
 
 umask 077
-runtime_root="$(mktemp -d "${TMPDIR:-/tmp}/nocturne-isolated.XXXXXX")"
+runtime_root="$(mktemp -d "${TMPDIR:-/tmp}/limiar-isolated.XXXXXX")"
 log_parent="$project_root/logs/isolated-greeter"
 mkdir -p "$log_parent"
 log_dir="$(mktemp -d "$log_parent/run.XXXXXX")"
@@ -177,7 +177,7 @@ cleanup() {
     stop_group "$greetd_fixture_pid"
     stop_group "$compositor_pid"
     stop_group "$bus_pid"
-    if [[ "$runtime_root" == "${TMPDIR:-/tmp}"/nocturne-isolated.* && -d "$runtime_root" ]]; then
+    if [[ "$runtime_root" == "${TMPDIR:-/tmp}"/limiar-isolated.* && -d "$runtime_root" ]]; then
         rm -r -- "$runtime_root"
     fi
     printf 'Logs retained at %s\n' "$log_dir"
@@ -186,7 +186,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-NOCTURNE_STAGING_PARENT="$runtime_root/staging" "$project_root/scripts/stage-isolated-greeter.sh" >/dev/null
+LIMIAR_STAGING_PARENT="$runtime_root/staging" "$project_root/scripts/stage-isolated-greeter.sh" >/dev/null
 
 mkdir -m 700 "$runtime_root/runtime" "$runtime_root/home" "$runtime_root/config" "$runtime_root/cache" "$runtime_root/data" "$runtime_root/state" "$runtime_root/stage"
 
@@ -235,7 +235,7 @@ if [[ "$auth_backend" == greetd-fixture ]]; then
     fi
 fi
 
-cp -a -- "$runtime_root/staging/nocturne-greeter/." "$runtime_root/stage/"
+cp -a -- "$runtime_root/staging/limiar-greeter/." "$runtime_root/stage/"
 (
     cd "$runtime_root/stage"
     sha256sum -c SHA256SUMS >/dev/null
@@ -251,8 +251,8 @@ fi
 locale_name="${LANG:-C.UTF-8}"
 base_env=(
     "HOME=$runtime_root/home"
-    USER=nocturne-harness
-    LOGNAME=nocturne-harness
+    USER=limiar-harness
+    LOGNAME=limiar-harness
     PATH=/usr/bin:/bin
     "LANG=$locale_name"
     "XDG_RUNTIME_DIR=$runtime_root/runtime"
@@ -273,7 +273,7 @@ if ((without_bus == 0)); then
     base_env+=("DBUS_SESSION_BUS_ADDRESS=unix:path=$private_bus_socket")
 fi
 
-nested_socket_name=wayland-umbra
+nested_socket_name=wayland-limiar
 if ((headless)); then nested_socket_name=wayland-0; fi
 nested_socket="$runtime_root/runtime/$nested_socket_name"
 printf 'Host socket: %s\nNested socket: %s\n' "$host_socket" "$nested_socket"
@@ -321,11 +321,11 @@ if [[ "$fault" == quickshell ]]; then
     quickshell_command="$runtime_root/no-such-quickshell"
 fi
 auth_env=(
-    "NOCTURNE_AUTH_BACKEND=$auth_backend"
-    "NOCTURNE_AUTH_SCENARIO=$auth_scenario"
-    "NOCTURNE_HARNESS_SCENARIO=$scenario"
-    "NOCTURNE_HARNESS_METRICS=$metrics"
-    "NOCTURNE_HARNESS_CAPTURE_DIR=$log_dir"
+    "LIMIAR_AUTH_BACKEND=$auth_backend"
+    "LIMIAR_AUTH_SCENARIO=$auth_scenario"
+    "LIMIAR_HARNESS_SCENARIO=$scenario"
+    "LIMIAR_HARNESS_METRICS=$metrics"
+    "LIMIAR_HARNESS_CAPTURE_DIR=$log_dir"
 )
 if [[ "$auth_backend" == greetd-fixture ]]; then
     auth_env+=("GREETD_SOCK=$greetd_fixture_socket")

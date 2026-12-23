@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-_loader = importlib.machinery.SourceFileLoader("sessions", str(ROOT / "system" / "nocturne-greeter-sessions"))
+_loader = importlib.machinery.SourceFileLoader("sessions", str(ROOT / "system" / "limiar-greeter-sessions"))
 _spec = importlib.util.spec_from_loader("sessions", _loader)
 sessions = importlib.util.module_from_spec(_spec)
 _loader.exec_module(sessions)
@@ -66,9 +66,9 @@ class CatalogTests(unittest.TestCase):
 
     def test_hidden_missing_tryexec_and_bad_exec_skipped(self):
         self.write("hidden.desktop", "Name=Hidden\nExec=/usr/bin/env\nHidden=true\n")
-        self.write("noexec.desktop", "Name=Missing\nExec=/usr/bin/env\nTryExec=definitely-not-installed-nocturne\n")
+        self.write("noexec.desktop", "Name=Missing\nExec=/usr/bin/env\nTryExec=definitely-not-installed-limiar\n")
         self.write("shell.desktop", "Name=Shell\nExec=sh -c 'x'\n")
-        self.write("absent.desktop", "Name=Absent\nExec=/usr/bin/definitely-not-installed-nocturne\n")
+        self.write("absent.desktop", "Name=Absent\nExec=/usr/bin/definitely-not-installed-limiar\n")
         self.write("relative.desktop", "Name=Relative\nExec=./bin/run\n")
         catalog, skipped = self.catalog()
         self.assertEqual(catalog["sessions"], [])

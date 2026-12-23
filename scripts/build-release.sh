@@ -15,7 +15,7 @@ output_dir="$(realpath "$output_dir")"
 version="$(sed -n 's/^pkgver=//p' packaging/arch/PKGBUILD)"
 release="$(sed -n 's/^pkgrel=//p' packaging/arch/PKGBUILD)"
 revision="$(git rev-parse --short=12 HEAD)"
-name="nocturne-greeter-$version-$revision"
+name="limiar-greeter-$version-$revision"
 archive="$output_dir/$name.tar.gz"
 git archive --format=tar --prefix="$name/" HEAD | gzip -n > "$archive"
 work="$(mktemp -d)"
@@ -25,7 +25,7 @@ tar -xzf "$archive" -C "$work"
     cd "$work/$name/packaging/arch"
     PKGDEST="$output_dir" makepkg --force --noconfirm
 )
-package="$output_dir/nocturne-greeter-$version-$release-x86_64.pkg.tar.zst"
+package="$output_dir/limiar-greeter-$version-$release-x86_64.pkg.tar.zst"
 "$project_root/scripts/check-package.sh" "$package"
 (
     cd "$output_dir"

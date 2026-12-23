@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Builds the Nocturne.Presentation QML module into build/qml/. The plugin uses
+# Builds the Limiar.Presentation QML module into build/qml/. The plugin uses
 # Qt's QPA native interface, so it must be built against the exact Qt version
 # that will load it (build inside the VM guest for the guest).
 set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="$project_root/presentation"
-build_root="${NOCTURNE_BUILD_DIR:-$project_root/build}"
+build_root="${LIMIAR_BUILD_DIR:-$project_root/build}"
 build_dir="$build_root/presentation"
-module_dir="$build_root/qml/Nocturne/Presentation"
+module_dir="$build_root/qml/Limiar/Presentation"
 protocol_xml="${PRESENTATION_TIME_XML:-/usr/share/wayland-protocols/stable/presentation-time/presentation-time.xml}"
 moc="${QT_MOC:-/usr/lib/qt6/moc}"
 qt_version="$(pkg-config --modversion Qt6Gui)"
@@ -33,8 +33,8 @@ c++ -std=c++17 -shared -fPIC -O2 -Wall -Wextra \
     "$source_dir/presentationprobe.cpp" "$source_dir/plugin.cpp" "$build_dir/moc_presentationprobe.cpp" \
     "$build_dir/presentation-time-protocol.o" \
     "${qt_libs[@]}" \
-    -o "$module_dir/libnocturnepresentation.so"
+    -o "$module_dir/liblimiarpresentation.so"
 cp -- "$source_dir/qmldir" "$module_dir/qmldir"
 printf '%s\n' "$qt_version" > "$module_dir/qt-version"
 
-printf 'Built Nocturne.Presentation for Qt %s at %s\n' "$qt_version" "$module_dir"
+printf 'Built Limiar.Presentation for Qt %s at %s\n' "$qt_version" "$module_dir"
