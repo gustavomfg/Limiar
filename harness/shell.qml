@@ -14,14 +14,14 @@ ShellRoot {
 
     MockAuthenticator {
         id: mockBackend
-        scenario: Quickshell.env("NOCTURNE_AUTH_SCENARIO") || "password-failure"
+        scenario: Quickshell.env("LIMIAR_AUTH_SCENARIO") || "password-failure"
     }
 
     GreetdAuthenticator {
         id: greetdBackend
     }
 
-    readonly property var selectedBackend: Quickshell.env("NOCTURNE_AUTH_BACKEND") === "greetd-fixture"
+    readonly property var selectedBackend: Quickshell.env("LIMIAR_AUTH_BACKEND") === "greetd-fixture"
                                           ? greetdBackend : mockBackend
 
     GreeterWindow {
@@ -51,13 +51,13 @@ ShellRoot {
         boundary: boundary
         backend: root.selectedBackend
         targetItem: greeter.captureTarget
-        fastBackend: Quickshell.env("NOCTURNE_AUTH_BACKEND") === "greetd-fixture"
-        selectedState: Quickshell.env("NOCTURNE_HARNESS_SCENARIO") || "none"
-        captureDirectory: Quickshell.env("NOCTURNE_HARNESS_CAPTURE_DIR") || ""
+        fastBackend: Quickshell.env("LIMIAR_AUTH_BACKEND") === "greetd-fixture"
+        selectedState: Quickshell.env("LIMIAR_HARNESS_SCENARIO") || "none"
+        captureDirectory: Quickshell.env("LIMIAR_HARNESS_CAPTURE_DIR") || ""
     }
 
     HarnessMetrics {
         greeter: greeter
-        metricsEnabled: Quickshell.env("NOCTURNE_HARNESS_METRICS") === "1"
+        metricsEnabled: Quickshell.env("LIMIAR_HARNESS_METRICS") === "1"
     }
 }

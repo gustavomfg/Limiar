@@ -1,4 +1,4 @@
-# UMBRA 0.5 — descoberta da arquitetura de login real
+# LIMIAR 0.5 — descoberta da arquitetura de login real
 
 > **Nota visual (dezembro de 2026):** este relatório é anterior ao design "relógio janela". Menções ao planeta orbital, ao shader `pulse.frag`/QSB, a `CosmicScene`, `AuthPanel` ou ao frame final preto descrevem a interface antiga; veja o [DESIGN.md](../DESIGN.md). O comportamento de autenticação, catálogo e launch gate continua valendo.
 
@@ -12,11 +12,11 @@
 
 O login gráfico instalado é **Plasma Login Manager (PLM) 6.7.4**, iniciado por `display-manager.service`/`plasmalogin.service`. Ele autentica via PAM em um helper próprio, cria uma sessão de usuário e inicia o Hyprland através de **UWSM**. Seu greeter roda como usuário de sistema `plasmalogin` sobre um **KWin Wayland separado**. A sessão Hyprland atual ainda não existia quando a tela de login apareceu.
 
-O Umbra atual é uma aplicação Quickshell dentro da sessão do usuário de desenvolvimento; `PreviewAuthenticator` descarta a senha e simula o resultado. O frontend instalado do PLM carrega QML **embutido** (`qrc:/qt/qml/org/kde/plasma/login/Main.qml`). Não foi encontrada uma interface pública de tema para substituir só esse frontend por uma aplicação Quickshell externa. Há um override de executável do greeter no código upstream, mas está identificado para **test setups**; não é contrato de produção.
+O Limiar atual é uma aplicação Quickshell dentro da sessão do usuário de desenvolvimento; `PreviewAuthenticator` descarta a senha e simula o resultado. O frontend instalado do PLM carrega QML **embutido** (`qrc:/qt/qml/org/kde/plasma/login/Main.qml`). Não foi encontrada uma interface pública de tema para substituir só esse frontend por uma aplicação Quickshell externa. Há um override de executável do greeter no código upstream, mas está identificado para **test setups**; não é contrato de produção.
 
 **Recomendação condicionada a provas em VM:** manter a UI e o shader, produzir uma variante de execução Quickshell sem recursos de preview, usar `Quickshell.Services.Greetd` para conversar com **greetd** e executá-la como usuário de greeter em um compositor Wayland dedicado. O greetd, não a UI, deve possuir PAM, limites de privilégio e ciclo de vida da sessão. Essa rota exige trocar o display manager **em uma fase futura**; não deve ser ativada no host antes de prova de composição, autenticação, multimonitor, TTY e rollback em VM. SDDM com port da UI para um tema Qt Quick é a principal alternativa se o Quickshell pré-login falhar.
 
-O maior risco imediato é confundir “funciona no Hyprland do usuário” com “funciona antes do login”: compositor, barramento D-Bus de sessão, PipeWire, variáveis, permissões e GPU são diferentes. O maior risco de ativação é um greeter que abre tela preta ou falha no teclado/VT. A recuperação **não pode depender do Umbra**: manter PLM instalado, provar um TTY independente, preservar configurações/pacotes e ensaiar rollback a partir desse TTY ou de boot em `multi-user.target`.
+O maior risco imediato é confundir “funciona no Hyprland do usuário” com “funciona antes do login”: compositor, barramento D-Bus de sessão, PipeWire, variáveis, permissões e GPU são diferentes. O maior risco de ativação é um greeter que abre tela preta ou falha no teclado/VT. A recuperação **não pode depender do Limiar**: manter PLM instalado, provar um TTY independente, preservar configurações/pacotes e ensaiar rollback a partir desse TTY ou de boot em `multi-user.target`.
 
 ## 2. Stack real encontrada
 
@@ -114,7 +114,7 @@ Quickshell `FloatingWindow` cria uma janela normal de compositor. Portanto, a op
 
 Fontes: [units locais do PLM](#apêndice-a-comandos-de-inspeção-executados), [startplasma-login-wayland upstream](https://raw.githubusercontent.com/KDE/plasma-login-manager/v6.7.4/src/frontend/startkde/startplasmalogin-wayland.cpp), [Quickshell FloatingWindow](https://quickshell.org/docs/v0.3.0/types/Quickshell/FloatingWindow/), [manual do Cage](https://github.com/cage-kiosk/cage/blob/master/cage.1.scd), [configuração do Cage](https://github.com/cage-kiosk/cage/wiki/Configuration).
 
-## 8. Compatibilidade do Umbra e do Quickshell
+## 8. Compatibilidade do Limiar e do Quickshell
 
 O runtime de desenvolvimento usa Qt Quick 6.11.2 e Quickshell 0.3.1. Os módulos instalados incluem `Quickshell.Services.Greetd`, `Networking`, `Pipewire`, `UPower` e `Pam`. A presença do módulo **não** prova acesso pré-login ao daemon, compositor ou serviços de sessão. Quickshell 0.3 ainda está sujeito a mudanças de API antes de 1.0; a versão deve ser fixada no pacote de produção e testada na atualização da distribuição.
 
@@ -126,14 +126,14 @@ O runtime de desenvolvimento usa Qt Quick 6.11.2 e Quickshell 0.3.1. Os módulos
 | D-Bus de sessão da conta de desenvolvimento, portals, PipeWire/áudio | **Unavailable pre-login** | Uma conta de greeter terá outro barramento; status de áudio deve ser omitido ou explicitamente indisponível sem instalar políticas extras. |
 | AccountsService, logind, NetworkManager, UPower no D-Bus de sistema | **Questionable** | Serviços existem hoje; autorização de leitura/ação da conta de greeter e comportamento antes do login precisam ser provados. |
 | Relógio de sistema e status de bateria via serviço acessível | **Questionable** | Relógio local costuma funcionar; UPower depende de políticas e hardware. Degradar com discrição. |
-| Projeto em `~/.config/nocturne-greeter/`, assets e shader graváveis pela conta de desenvolvimento | **Unavailable as trusted production input** | Não executar QML privilegiado/greeter a partir de arquivos modificáveis por uma conta de usuário. |
-| `run-preview.sh`, `NOCTURNE_*`, captura e atalhos debug | **Development only** | Excluir do entrypoint/pacote de produção. |
+| Projeto em `~/.config/limiar-greeter/`, assets e shader graváveis pela conta de desenvolvimento | **Unavailable as trusted production input** | Não executar QML privilegiado/greeter a partir de arquivos modificáveis por uma conta de usuário. |
+| `run-preview.sh`, `LIMIAR_*`, captura e atalhos debug | **Development only** | Excluir do entrypoint/pacote de produção. |
 
 O Quickshell pode assistir alterações de arquivos de configuração por padrão. Em produção, desabilitar reload dinâmico (`watchFiles: false` ou opção equivalente da versão fixada), fornecer paths imutáveis/administrados e fazer `stateDir`/`cacheDir` pertencerem à conta de greeter, sem importar conteúdo executável dali. Fonte: [Quickshell core v0.3](https://quickshell.org/docs/v0.3.0/types/Quickshell/Quickshell/) e [guia de instalação](https://quickshell.org/docs/v0.3.0/guide/install-setup/).
 
 ## 9. Dependências que hoje só funcionam após o login
 
-`GreeterWindow.qml` lê `USER`, `HOSTNAME`, `NOCTURNE_USER_NAME`, `NOCTURNE_CAPTURE_DIR`, tamanho de preview e flag debug; sua `FloatingWindow` usa a primeira tela Quickshell. `SystemChrome.qml` usa serviços Quickshell de rede, PipeWire e UPower e deduz a sessão de `XDG_CURRENT_DESKTOP`/`DESKTOP_SESSION`. `ClockDisplay.qml` usa `SystemClock`; `CosmicScene.qml` carrega QSB local. O preview é lançado por `scripts/run-preview.sh` **dentro** do compositor atual.
+`GreeterWindow.qml` lê `USER`, `HOSTNAME`, `LIMIAR_USER_NAME`, `LIMIAR_CAPTURE_DIR`, tamanho de preview e flag debug; sua `FloatingWindow` usa a primeira tela Quickshell. `SystemChrome.qml` usa serviços Quickshell de rede, PipeWire e UPower e deduz a sessão de `XDG_CURRENT_DESKTOP`/`DESKTOP_SESSION`. `ClockDisplay.qml` usa `SystemClock`; `CosmicScene.qml` carrega QSB local. O preview é lançado por `scripts/run-preview.sh` **dentro** do compositor atual.
 
 Consequência: nome do usuário, avatar, sessão e permissões de áudio/rede precisam ser fornecidos por modelos explícitos de greeter. Status secundário pode sumir sem comprometer o login. Um greeter deve continuar operável se NetworkManager, UPower, portals ou PipeWire não estiverem disponíveis.
 
@@ -167,15 +167,15 @@ Fontes: [Quickshell Greetd API](https://quickshell.org/docs/v0.3.0/types/Quicksh
 
 ## 11. Opções arquiteturais consideradas
 
-### A. Manter PLM e portar Umbra para seu frontend
+### A. Manter PLM e portar Limiar para seu frontend
 
 Preserva PLM, PAM, lançamento de sessões, VT, usuários, power e KWin. Exigiria uma extensão oficialmente suportada pela KDE ou um fork/patch do QML embutido e integração com modelos internos. Quickshell `ShellRoot`/`FloatingWindow` não é um tema drop-in. O override de greeter externo visto no código é de testes; o socket é privado. Sem contrato upstream, um fork de pacote PLM teria manutenção cara a cada atualização e risco de quebra antes do login. **Não recomendado com a API atualmente observada.**
 
-### B. SDDM + tema Qt Quick derivado de Umbra
+### B. SDDM + tema Qt Quick derivado de Limiar
 
 SDDM oferece API/documentação de tema QML, modelos de usuário e sessão, autenticação e ações de energia. É uma rota madura de backend sem PAM próprio, mas implica trocar o DM futuro e **portar** a UI para o ambiente QML do SDDM: os módulos Quickshell e seus serviços não são assumidos disponíveis no theme engine. Shader e design podem ser reaproveitados após prova no backend gráfico do SDDM. É uma boa alternativa se a rota Quickshell/greetd for inviável; a portabilidade deve ser estimada em protótipo isolado. Fonte: [theming oficial do SDDM](https://github.com/sddm/sddm/wiki/Theming), [projeto SDDM](https://github.com/sddm/sddm).
 
-### C. greetd + compositor Wayland dedicado + Quickshell Umbra
+### C. greetd + compositor Wayland dedicado + Quickshell Limiar
 
 greetd mantém PAM, sessão e limites de privilégio. Quickshell já instala cliente Greetd com `createSession`, desafios, `respond`, `cancelSession`, `readyToLaunch` e `launch(argv, environment)`. O visual e boa parte dos componentes podem permanecer. É a melhor correspondência com a identidade e com a separação UI/backend desejada, **se** compositor, entradas, monitores, GPU e recovery passarem em VM. O greetd não fornece por si mesmo widget de usuários/sessões, então será necessário um pequeno serviço/modelo de leitura com allowlist e um pacote estático administrado. O arquivo `default_session` do greetd usa comando interpretado por shell: deve conter somente uma linha fixa, instalada e controlada administrativamente; nunca entrada de QML/usuário. Fontes: [greetd upstream](https://github.com/kennylevinsen/greetd), [configuração oficial](https://raw.githubusercontent.com/kennylevinsen/greetd/master/man/greetd-5.scd), [IPC oficial](https://raw.githubusercontent.com/kennylevinsen/greetd/master/man/greetd-ipc-7.scd).
 
@@ -187,7 +187,7 @@ Rejeitado nesta descoberta. Duplicaria PAM, seat/VT, credenciais, sessão, ambie
 
 | Critério | A: PLM com port/fork | B: SDDM com tema | C: greetd + compositor + Quickshell |
 |---|---|---|---|
-| Compatibilidade do Umbra | Port para QML embutido; Quickshell não é plug-in | Port substancial dos serviços e shell | Alta no QML visual; adapter e entrypoint novos |
+| Compatibilidade do Limiar | Port para QML embutido; Quickshell não é plug-in | Port substancial dos serviços e shell | Alta no QML visual; adapter e entrypoint novos |
 | Segurança/PAM | Backend PLM maduro; fork do frontend pode quebrar | Backend SDDM consolidado | Backend greetd consolidado; desafios PAM tipados |
 | Código privilegiado nosso | Nenhum, se só frontend | Nenhum | Nenhum |
 | Sessão Hyprland/UWSM | Já comprovada neste host | Precisa comprovar seleção/Exec em VM | Precisa allowlist argv e teste UWSM em VM |
@@ -196,7 +196,7 @@ Rejeitado nesta descoberta. Duplicaria PAM, seat/VT, credenciais, sessão, ambie
 | Manutenção | Alta sem API pública | Média, API de tema pública | Média, fixar Quickshell/greetd e contrato de adapter |
 | Power e enumeração | Modelos PLM já existem | Modelos SDDM disponíveis | Modelos read-only e D-Bus a construir/validar |
 | Recovery/lockout | DM atual mantido, mas pacote forkado pode falhar | Risco de troca de DM | Risco de troca de DM e compositor; fallback TTY obrigatório |
-| Evolução Nocturne | Restrita ao frontend PLM | Restrita ao theme engine SDDM | Maior controle da UX sem possuir PAM/sessão |
+| Evolução Limiar | Restrita ao frontend PLM | Restrita ao theme engine SDDM | Maior controle da UX sem possuir PAM/sessão |
 
 ## 13. Arquitetura recomendada
 
@@ -206,7 +206,7 @@ Critérios de veto: se houver regressão de teclado/layout, multimonitor, switch
 
 ## 14. Justificativa
 
-C preserva a composição Umbra e usa uma biblioteca de integração Greetd que já está instalada no Quickshell 0.3.1. O protocolo do greetd modela explicitamente desafios PAM, cancelamento e fase “pronto para lançar”, diminuindo o acoplamento da UI a detalhes PAM. O daemon mantém privilégios e ciclo de vida. O custo real dessa escolha está **fora** da autenticação: compositor pré-login, empacotamento seguro, descoberta de usuários/sessões e recovery. Esses pontos são verificáveis em VM e podem invalidar a recomendação sem tocar no host.
+C preserva a composição Limiar e usa uma biblioteca de integração Greetd que já está instalada no Quickshell 0.3.1. O protocolo do greetd modela explicitamente desafios PAM, cancelamento e fase “pronto para lançar”, diminuindo o acoplamento da UI a detalhes PAM. O daemon mantém privilégios e ciclo de vida. O custo real dessa escolha está **fora** da autenticação: compositor pré-login, empacotamento seguro, descoberta de usuários/sessões e recovery. Esses pontos são verificáveis em VM e podem invalidar a recomendação sem tocar no host.
 
 ## 15. Modelo de segurança
 
@@ -217,7 +217,7 @@ Fronteiras propostas:
 3. **greetd** é o único dono de PAM, credenciais em trânsito para PAM, VT/seat e início da sessão.
 4. **usuário autenticado** só recebe sua sessão depois do sucesso backend; `$HOME`, `$USER` e runtime dir são dele, não da conta de greeter.
 
-QML e shaders são código/inputs de processo de login, mesmo sem root. Nunca carregar o projeto pessoal em `~/.config/nocturne-greeter/` em produção. Desabilitar capture/debug/reload, não aceitar caminho de asset via variável de ambiente sem validação e fixar o comando de sessão. A conta do greeter precisa de permissões mínimas para DRM/input via logind/seat; não conceder acesso geral ao home do usuário.
+QML e shaders são código/inputs de processo de login, mesmo sem root. Nunca carregar o projeto pessoal em `~/.config/limiar-greeter/` em produção. Desabilitar capture/debug/reload, não aceitar caminho de asset via variável de ambiente sem validação e fixar o comando de sessão. A conta do greeter precisa de permissões mínimas para DRM/input via logind/seat; não conceder acesso geral ao home do usuário.
 
 ## 16. Threat model básico
 
@@ -238,15 +238,15 @@ QML e shaders são código/inputs de processo de login, mesmo sem root. Nunca ca
 **Proposta, não criada nesta fase:**
 
 ```text
-/usr/share/nocturne-greeter/          QML, QSB, SVG e assets; root:root, somente leitura para greeter
-/usr/lib/nocturne-greeter/            entrypoint estático/adapter empacotado, se necessário
-/etc/nocturne-greeter/                política pequena: sessão permitida, fallback, opções explícitas
-/var/lib/nocturne-greeter/            estado mínimo da conta greeter, nunca QML executável
-/var/cache/nocturne-greeter/          cache descartável da conta greeter
+/usr/share/limiar-greeter/          QML, QSB, SVG e assets; root:root, somente leitura para greeter
+/usr/lib/limiar-greeter/            entrypoint estático/adapter empacotado, se necessário
+/etc/limiar-greeter/                política pequena: sessão permitida, fallback, opções explícitas
+/var/lib/limiar-greeter/            estado mínimo da conta greeter, nunca QML executável
+/var/cache/limiar-greeter/          cache descartável da conta greeter
 /etc/greetd/config.toml              configuração do backend, administrada e com comando fixo
 ```
 
-Os caminhos e owners exatos dependem do pacote/serviço escolhido na fase de implementação. Evitar cópia ad hoc para `/usr` sem pacote e sem manifesto de rollback. A configuração de greetd deve apontar para uma invocação fixa do compositor e do Quickshell. `~/.config/nocturne-greeter/` permanece **somente desenvolvimento**.
+Os caminhos e owners exatos dependem do pacote/serviço escolhido na fase de implementação. Evitar cópia ad hoc para `/usr` sem pacote e sem manifesto de rollback. A configuração de greetd deve apontar para uma invocação fixa do compositor e do Quickshell. `~/.config/limiar-greeter/` permanece **somente desenvolvimento**.
 
 ## 18. Development vs production
 
@@ -254,8 +254,8 @@ Os caminhos e owners exatos dependem do pacote/serviço escolhido na fase de imp
 |---|---|
 | `scripts/run-preview.sh`, conta de desenvolvimento, compositor Hyprland existente | Serviço de greeter/conta dedicada/compositor pré-login |
 | `PreviewAuthenticator`, timers e falha fake | Adapter Greetd; respostas reais apenas via backend consolidado |
-| `Ctrl+Enter` sucesso visual, `Ctrl+Q`, `NOCTURNE_DEBUG` | Atalhos de preview ausentes do build/entrypoint; saída controlada pelo backend |
-| `PreviewCapture`, `NOCTURNE_CAPTURE_DIR`, screenshots | Código de captura excluído do pacote de produção |
+| `Ctrl+Enter` sucesso visual, `Ctrl+Q`, `LIMIAR_DEBUG` | Atalhos de preview ausentes do build/entrypoint; saída controlada pelo backend |
+| `PreviewCapture`, `LIMIAR_CAPTURE_DIR`, screenshots | Código de captura excluído do pacote de produção |
 | Assets/QML graváveis pelo usuário | Root-owned e versionados em pacote; reload dinâmico desligado |
 | `$USER`, `$HOME`, `XDG_CURRENT_DESKTOP` do usuário logado | Identidade/sessão modeladas explicitamente, nunca herdadas |
 
@@ -265,13 +265,13 @@ Evitar uma única flag runtime que possa acidentalmente reativar sucesso falso. 
 
 Antes de qualquer troca futura no host:
 
-1. Provar login em **VT3/TTY** e retorno à sessão atual em ambiente de teste, inclusive com greeter preto. PLM ocupa/conflita com tty1. Confirmar teclado/layout e credenciais em TTY sem passar pelo Umbra.
+1. Provar login em **VT3/TTY** e retorno à sessão atual em ambiente de teste, inclusive com greeter preto. PLM ocupa/conflita com tty1. Confirmar teclado/layout e credenciais em TTY sem passar pelo Limiar.
 2. Manter PLM e seus pacotes instalados; registrar versão, hashes de configuração, unit/alias `display-manager.service`, arquivos PAM, cache de pacotes e configuração original. Não sobrescrever PAM.
-3. Manter fallback independente, por exemplo `agreety` como sessão de emergência do greetd ou retorno a PLM, configurado/testado em VM. Ele precisa ser selecionável a partir do TTY, sem clicar no Umbra.
+3. Manter fallback independente, por exemplo `agreety` como sessão de emergência do greetd ou retorno a PLM, configurado/testado em VM. Ele precisa ser selecionável a partir do TTY, sem clicar no Limiar.
 4. Limitar tentativas automáticas de reinício e registrar falhas no journal; um processo que abre mas não desenha não será curado só por `Restart=always`.
 5. Se a superfície gráfica/VT falhar, ter caminho de boot para `systemd.unit=multi-user.target`; se nem isso funcionar, mídia de resgate/chroot e manifesto de rollback.
 
-**Procedimento futuro específico para a hipótese greetd, NÃO EXECUTADO:** sair da tela preta com `Ctrl+Alt+F3`, fazer login de administrador no TTY (sem passar pelo Umbra) e, depois de confirmar que a unit nova se chama `greetd.service`, executar nesta ordem:
+**Procedimento futuro específico para a hipótese greetd, NÃO EXECUTADO:** sair da tela preta com `Ctrl+Alt+F3`, fazer login de administrador no TTY (sem passar pelo Limiar) e, depois de confirmar que a unit nova se chama `greetd.service`, executar nesta ordem:
 
 ```bash
 systemctl stop greetd.service
@@ -407,7 +407,7 @@ pacman -Q qt6-base qt6-declarative qt6-wayland qt6-shadertools qt6-svg kwin plas
 busctl --system list --no-pager | rg '(Accounts|UPower|NetworkManager|login1|PolicyKit)'
 busctl --user list --no-pager | rg '(PipeWire|pipewire|portal|org.kde.KWin|systemd1)'
 fc-match 'Adwaita Sans' && fc-match 'Noto Sans'
-ls -ld "$HOME/.config/nocturne-greeter" "$HOME/.config/nocturne-greeter/shaders" "$HOME/.config/nocturne-greeter/assets" /usr/lib/qt6/qml/Quickshell/Services/Greetd 2>&1
+ls -ld "$HOME/.config/limiar-greeter" "$HOME/.config/limiar-greeter/shaders" "$HOME/.config/limiar-greeter/assets" /usr/lib/qt6/qml/Quickshell/Services/Greetd 2>&1
 systemctl show display-manager.service -p FragmentPath -p MainPID -p ActiveState -p SubState -p NRestarts
 ```
 

@@ -8,7 +8,7 @@ import "../components/theme"
 TestCase {
     id: testCase
 
-    name: "NocturneControls"
+    name: "LimiarControls"
     when: windowShown
     visible: true
     width: 1280

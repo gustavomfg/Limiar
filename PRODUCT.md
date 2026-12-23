@@ -16,7 +16,7 @@ fixtures remain available for development without authenticating real users.
 Preserve the visual state controller, typed PAM challenges, cancellation,
 root-owned session catalog, presentation-gated launch and a static idle scene.
 The greeter user reads no home directory: the wallpaper comes from
-UMBRA_WALLPAPER or /var/lib/umbra/current, with a pastel fallback.
+LIMIAR_WALLPAPER or /var/lib/limiar/current, with a pastel fallback.
 Keep preview authentication and shortcuts outside the production entrypoint.
 Do not change the workstation's display manager, PAM, boot, login services or
 execute power actions during development. System integration and destructive
@@ -34,7 +34,7 @@ Version 1.0.0 includes real greetd/PAM authentication, local users and Wayland
 sessions, persistent selection, power actions, complete menu keyboard controls,
 explicit output selection and text login recovery when Qt preflight fails.
 The Arch package, tests, CI and snapshot release tooling are part of the product.
-The interface is in English or Brazilian Portuguese (NOCTURNE_LANGUAGE or LANG).
+The interface is in English or Brazilian Portuguese (LIMIAR_LANGUAGE or LANG).
 The optional handoff/ files extend the final frame into Hyprland's first frame. X11 and other distributions are outside
 the release target. The supported deployment is the owner's existing
 workstation with one monitor. Additional GPUs, physical multi-monitor/hotplug

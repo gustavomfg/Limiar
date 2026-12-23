@@ -18,7 +18,7 @@ Item {
     property var boundary
     property var window
     property bool blackHeld: false
-    // Nocturne.Presentation PresentationProbe, or null when unavailable.
+    // Limiar.Presentation PresentationProbe, or null when unavailable.
     property var probe: null
     property int requiredBlackFrames: 2
     property int presentationTimeout: 3000

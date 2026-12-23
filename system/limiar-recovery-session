@@ -11,7 +11,7 @@ import re
 import stat
 import sys
 
-CATALOG = Path('/var/lib/nocturne-greeter/sessions.json')
+CATALOG = Path('/var/lib/limiar-greeter/sessions.json')
 
 
 def trusted_file(path):
@@ -52,7 +52,7 @@ def load_sessions(path=CATALOG):
 
 
 def choose_session(sessions, read=input):
-    print('Nocturne recovery — choose a Wayland session:')
+    print('Limiar recovery — choose a Wayland session:')
     for index, entry in enumerate(sessions, 1):
         print(f"  {index}. {entry['name']}")
     while True:
@@ -69,9 +69,9 @@ def main():
         environment['XDG_SESSION_TYPE'] = 'wayland'
         environment['XDG_SESSION_DESKTOP'] = entry['id']
         environment['XDG_CURRENT_DESKTOP'] = ':'.join(entry.get('desktopNames', []))
-        os.execve('/usr/bin/systemd-cat', ['systemd-cat', '--identifier=nocturne-session', '--', *entry['command']], environment)
+        os.execve('/usr/bin/systemd-cat', ['systemd-cat', '--identifier=limiar-session', '--', *entry['command']], environment)
     except (OSError, ValueError, EOFError, KeyboardInterrupt) as error:
-        print(f'Nocturne recovery: {error}', file=sys.stderr)
+        print(f'Limiar recovery: {error}', file=sys.stderr)
         return 1
 
 

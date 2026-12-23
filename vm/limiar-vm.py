@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Control a disposable Nocturne 0.8 QEMU/KVM guest without host privileges.
+"""Control a disposable Limiar 0.8 QEMU/KVM guest without host privileges.
 
-The VM lives outside the repository (default ~/.local/share/nocturne-greeter-vm).
+The VM lives outside the repository (default ~/.local/share/limiar-greeter-vm).
 Management uses QMP (screen, keyboard, snapshots, NIC link) and the QEMU guest
 agent over virtio-serial (commands inside the guest). There is no inbound port
 forwarding, host folder mount or host credential in the guest.
@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-VM_DIR = Path(os.environ.get("NOCTURNE_VM_DIR", Path.home() / ".local/share/nocturne-greeter-vm"))
+VM_DIR = Path(os.environ.get("LIMIAR_VM_DIR", Path.home() / ".local/share/limiar-greeter-vm"))
 QMP_SOCK = VM_DIR / "qmp.sock"
 QGA_SOCK = VM_DIR / "qga.sock"
 SECRET_FILE = VM_DIR / "test-user.secret"
@@ -194,7 +194,7 @@ def cmd_start(args):
             sock.unlink()
     argv = [
         "qemu-system-x86_64",
-        "-name", "nocturne-greeter-0.8",
+        "-name", "limiar-greeter-0.8",
         "-machine", "q35,accel=kvm",
         "-cpu", "host",
         "-smp", str(args.cpus),

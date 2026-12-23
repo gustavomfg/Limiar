@@ -2,19 +2,22 @@
 
 ## Unreleased — package revision 1.0.0-3
 
+- Everything now uses the Limiar name: the `limiar-greeter` package, installed
+  paths, the `Limiar.Presentation` module, `LIMIAR_*` variables,
+  `/var/lib/limiar` and `handoff/limiar-handoff*`.
 - New "relógio janela" design: the wallpaper blurred under a violet veil, the
   clock digits as a window onto the sharp image, a glass login pill and
   layout/session/power controls in the top-right corner. On success the clock
   grows 2.4× and the veil dissolves; the launch gate now holds the sharp
   wallpaper (or a pastel gradient) instead of black. Bricolage Grotesque (OFL)
   is bundled. The orbital shader, its build step and `qt6-shadertools` are gone.
-- Wallpaper from `UMBRA_WALLPAPER` (allowlisted in the environment file) or
-  `/var/lib/umbra/current`.
+- Wallpaper from `LIMIAR_WALLPAPER` (allowlisted in the environment file) or
+  `/var/lib/limiar/current`.
 - `handoff/`: optional Hyprland/Caelestia hook so the session's first frame is
   the same sharp wallpaper.
 - The password field's cursor blinks with a fade and holds still while typing.
 - Glass menus accept `Home`/`End` again.
-- Removed leftovers of the previous design: the old icon set and Nocturne
+- Removed leftovers of the previous design: the old icon set and
   mark, the network/audio/battery status models, the eye-peek and greeting
   strings, the committed `production-root/usr` staging output and the visual
   reports for 0.4 (motion, art direction, references) with their screenshots.
@@ -27,8 +30,8 @@
   the new design; English screenshots in `docs/screenshots/en/`.
 
 - Rebuild the presentation module automatically after Qt/Quickshell upgrades.
-  The pacman hook now runs `nocturne-greeter-update`, which compiles the module
-  from `/usr/src/nocturne-greeter` as an unprivileged user, verifies it with the
+  The pacman hook now runs `limiar-greeter-update`, which compiles the module
+  from `/usr/src/limiar-greeter` as an unprivileged user, verifies it with the
   preflight and only then swaps it in. A failed rebuild keeps the installed
   module and the agreety text login. `--force` rebuilds on demand.
 - The package now depends on `gcc`, `pkgconf` and `wayland-protocols` and ships
@@ -37,7 +40,7 @@
 
 ## After 1.0.0 — package revision 1.0.0-2
 
-- Remove the Nocturne symbol and wordmark from the greeter header.
+- Remove the symbol and wordmark from the greeter header.
 - Keep network and audio indicators visible beside Power when services are
   unavailable, with explicit tooltips and no simulated volume/mute state.
 - Observe NetworkManager's system service before login. User-session PipeWire
@@ -78,7 +81,7 @@ does not claim certification for every GPU, monitor or keyboard combination.
 
 - Complete keyboard navigation in user, session and power menus, with visible
   focus, accessible actions, selection, dismissal and focus restoration.
-- Preferred connector through `NOCTURNE_OUTPUT`, deterministic fallback and
+- Preferred connector through `LIMIAR_OUTPUT`, deterministic fallback and
   output/scale diagnostics. Screen selection re-evaluates on output changes.
 - Exact Qt build metadata and strict preflight using the actual Quickshell
   loader and exact presentation plugin directory.
@@ -111,7 +114,7 @@ multi-monitor testing; the 1.0 support scope and accepted recovery coverage
 above supersede that proposed checklist. Recorded test results are unchanged.
 
 Existing installations must merge any `greetd.toml.pacnew` to use
-`/usr/lib/nocturne-greeter/nocturne-greeter-start`. See
+`/usr/lib/limiar-greeter/limiar-greeter-start`. See
 [upgrade and recovery](docs/UPGRADE_RECOVERY.md).
 
 ## 0.9.0

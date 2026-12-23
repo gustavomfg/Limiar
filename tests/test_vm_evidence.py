@@ -8,7 +8,7 @@ import sys
 import unittest
 from unittest import mock
 
-spec = importlib.util.spec_from_file_location('nocturne_vm', Path(__file__).resolve().parents[1] / 'vm/nocturne-vm.py')
+spec = importlib.util.spec_from_file_location('limiar_vm', Path(__file__).resolve().parents[1] / 'vm/limiar-vm.py')
 vm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vm)
 

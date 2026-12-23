@@ -8,7 +8,7 @@ import "../components/theme"
 TestCase {
     id: testCase
 
-    name: "NocturneGreeter"
+    name: "LimiarGreeter"
     when: windowShown
     visible: true
     width: 1280

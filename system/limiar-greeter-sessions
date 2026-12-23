@@ -1,12 +1,12 @@
 #!/usr/bin/python3 -I
-"""Build the root-owned Wayland session catalog read by the Nocturne greeter.
+"""Build the root-owned Wayland session catalog read by the Limiar greeter.
 
 Runs as root (package install and pacman hook). Parses
 /usr/share/wayland-sessions/*.desktop without a shell, resolves each Exec
 command to an absolute, root-owned, non-writable executable, and writes a
 JSON catalog atomically. The greeter never parses desktop files or PATH.
 
-    nocturne-greeter-sessions [--sessions-dir DIR] [--output FILE] [--check]
+    limiar-greeter-sessions [--sessions-dir DIR] [--output FILE] [--check]
 """
 
 import argparse
@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 DEFAULT_SESSIONS_DIR = "/usr/share/wayland-sessions"
-DEFAULT_OUTPUT = "/var/lib/nocturne-greeter/sessions.json"
+DEFAULT_OUTPUT = "/var/lib/limiar-greeter/sessions.json"
 SEARCH_PATH = ("/usr/local/sbin", "/usr/local/bin", "/usr/bin")
 MAX_FILE_SIZE = 64 * 1024
 FIELD_CODES = set("fFuUdDnNickvm")
@@ -247,13 +247,13 @@ def main(argv=None):
 
     catalog, skipped = build_catalog(args.sessions_dir)
     for name, reason in skipped:
-        print(f"nocturne-greeter-sessions: skipped {name}: {reason}", file=sys.stderr)
+        print(f"limiar-greeter-sessions: skipped {name}: {reason}", file=sys.stderr)
     if args.check:
         json.dump(catalog, sys.stdout, indent=2, sort_keys=True)
         print()
         return 0
     write_atomically(args.output, catalog)
-    print(f"nocturne-greeter-sessions: {len(catalog['sessions'])} session(s) written to {args.output}")
+    print(f"limiar-greeter-sessions: {len(catalog['sessions'])} session(s) written to {args.output}")
     return 0
 
 

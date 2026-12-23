@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-loader = importlib.machinery.SourceFileLoader('recovery', str(ROOT / 'system/nocturne-recovery-session'))
+loader = importlib.machinery.SourceFileLoader('recovery', str(ROOT / 'system/limiar-recovery-session'))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 recovery = importlib.util.module_from_spec(spec)
 loader.exec_module(recovery)
@@ -99,12 +99,12 @@ class RecoveryTests(unittest.TestCase):
             checker = work / 'check'
             checker.write_text(f'#!/bin/sh\necho "{noise}"\nexit {status}\n')
             checker.chmod(0o755)
-            source = (ROOT / 'system/nocturne-greeter-start').read_text()
-            source = source.replace('/usr/lib/nocturne-greeter/nocturne-greeter-check', str(checker))
+            source = (ROOT / 'system/limiar-greeter-start').read_text()
+            source = source.replace('/usr/lib/limiar-greeter/limiar-greeter-check', str(checker))
             env_file = work / 'environment'
             if environment is not None:
                 env_file.write_text(environment)
-            source = source.replace('/etc/nocturne-greeter/environment', str(env_file))
+            source = source.replace('/etc/limiar-greeter/environment', str(env_file))
             for binary in ['systemd-cat', 'agreety']:
                 stub = work / binary
                 stub.write_text(f'#!/bin/sh\nprintf "%s\\n" "{binary}" "$@"\n')
@@ -115,7 +115,7 @@ class RecoveryTests(unittest.TestCase):
             result = subprocess.run(['bash', str(launcher)], capture_output=True, text=True, check=True)
             self.assertIn(expected, result.stdout)
             if expected == 'agreety':
-                self.assertIn('--cmd\n/usr/lib/nocturne-greeter/nocturne-recovery-session', result.stdout)
+                self.assertIn('--cmd\n/usr/lib/limiar-greeter/limiar-recovery-session', result.stdout)
                 self.assertNotIn('/usr/bin/cage', result.stdout)
             else:
                 self.assertIn('/usr/bin/cage', result.stdout)

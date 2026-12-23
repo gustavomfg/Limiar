@@ -1,4 +1,4 @@
-# UMBRA 0.9 — Users, sessions, package and host install
+# LIMIAR 0.9 — Users, sessions, package and host install
 
 > **Visual note (December 2026):** this report predates the "relógio janela" design. Mentions of the orbital planet, `pulse.frag`/QSB shader, `CosmicScene`, `AuthPanel` or the black final frame describe the earlier interface; see [DESIGN.md](../DESIGN.md). The authentication, catalog and launch-gate behaviour still applies.
 
@@ -18,17 +18,17 @@ below for reference.
 | Area | 0.9 |
 | --- | --- |
 | Users | `/etc/passwd` within `UID_MIN..UID_MAX` from `/etc/login.defs`, login shells only, GECOS display name. User menu in the chrome while idle. |
-| Sessions | `nocturne-greeter-sessions` (root) parses `/usr/share/wayland-sessions/*.desktop` without a shell, drops field codes, rejects unquoted shell syntax, resolves `Exec`/`TryExec` to root-owned, non-writable executables and writes `/var/lib/nocturne-greeter/sessions.json`. The greeter only reads that catalog. A pacman hook refreshes it. |
+| Sessions | `limiar-greeter-sessions` (root) parses `/usr/share/wayland-sessions/*.desktop` without a shell, drops field codes, rejects unquoted shell syntax, resolves `Exec`/`TryExec` to root-owned, non-writable executables and writes `/var/lib/limiar-greeter/sessions.json`. The greeter only reads that catalog. A pacman hook refreshes it. |
 | Launch | `Greetd.launch(argv, env)` uses the selected catalog entry; env is `XDG_SESSION_TYPE=wayland`, `XDG_SESSION_DESKTOP=<id>`, `XDG_CURRENT_DESKTOP=<DesktopNames>`. Still gated on the presented black frame. |
-| Session output | The launch argv is prefixed with `/usr/bin/systemd-cat --identifier=nocturne-session --`, so launcher output (uwsm's unit summary, `start-hyprland`) goes to `journalctl -t nocturne-session` instead of flashing on VT1 before the compositor takes over. |
-| Memory | Last user and session in `/var/lib/nocturne-greeter/state/last-selection.json` (owned by `greeter`, 0700 directory), saved before launch. |
+| Session output | The launch argv is prefixed with `/usr/bin/systemd-cat --identifier=limiar-session --`, so launcher output (uwsm's unit summary, `start-hyprland`) goes to `journalctl -t limiar-session` instead of flashing on VT1 before the compositor takes over. |
+| Memory | Last user and session in `/var/lib/limiar-greeter/state/last-selection.json` (owned by `greeter`, 0700 directory), saved before launch. |
 | Power | Sleep, Restart, Shut down run `systemctl suspend/reboot/poweroff`; logind allows the active greeter session without extra polkit rules. |
 | UX | Space only wakes (other printable keys still start typing). PAM's generic `Password:` is shown as "Enter your password". Multi-part PAM notices are joined (faillock shows reason and remaining time). Administrative notices when there are no users, no sessions or no presentation module. |
-| Package | `packaging/arch/PKGBUILD`: install tree, presentation module built against the installed Qt, session generator, pacman hooks, tmpfiles, `/etc/nocturne-greeter/greetd.toml`, and a `greetd.service` drop-in. greetd is not enabled by the package. |
+| Package | `packaging/arch/PKGBUILD`: install tree, presentation module built against the installed Qt, session generator, pacman hooks, tmpfiles, `/etc/limiar-greeter/greetd.toml`, and a `greetd.service` drop-in. greetd is not enabled by the package. |
 
 ## Session catalog on this workstation
 
-`./system/nocturne-greeter-sessions --check` on the host (2026-10-17):
+`./system/limiar-greeter-sessions --check` on the host (2026-10-17):
 
 | id | Name | argv |
 | --- | --- | --- |
@@ -44,13 +44,13 @@ Package built with `makepkg` as an unprivileged guest user and installed by
 
 | Case | Result |
 | --- | --- |
-| Package install | pacman hooks created the tmpfiles dirs and the catalog (3 sessions in the guest); drop-in selected `/etc/nocturne-greeter/greetd.toml` |
+| Package install | pacman hooks created the tmpfiles dirs and the catalog (3 sessions in the guest); drop-in selected `/etc/limiar-greeter/greetd.toml` |
 | User menu | 3 human users listed with GECOS names; hidden while awake |
 | Session menu | catalog sessions listed; choice persisted across greeter restarts and reboots |
-| Session env | inside the session: `wayland foot-test FootTest nocturne-test` |
-| Hyprland | launched from Umbra (software rendering in the VM), Super+M returned to Umbra |
-| Hyprland via uwsm | `wayland-wm@hyprland.desktop.service` and `graphical-session.target` active; exit returned to Umbra |
-| Restart | `systemctl reboot` from the greeter session; next boot reached Umbra |
+| Session env | inside the session: `wayland foot-test FootTest limiar-test` |
+| Hyprland | launched from Limiar (software rendering in the VM), Super+M returned to Limiar |
+| Hyprland via uwsm | `wayland-wm@hyprland.desktop.service` and `graphical-session.target` active; exit returned to Limiar |
+| Restart | `systemctl reboot` from the greeter session; next boot reached Limiar |
 | Sleep | guest suspended (QMP `suspended`), resumed with the greeter alive |
 | Shut down | clean power-off in ≈ 2 s. After a prior S3 cycle the guest kernel panicked in the final ACPI step after systemd finished; a QEMU/SeaBIOS guest quirk, not a greeter path |
 | faillock | after 3 failures: "The account is locked due to 3 failed logins. (N minutes left to unlock)" |
@@ -69,8 +69,8 @@ guard 11/11; nine protocol fixture scenarios; qmllint.
 - In the VM the shader costs ≈ 1.7 cores (llvmpipe); not measured on the GPU.
 - After a Quickshell crash, launch is delayed ≈ 5 s (crash helper).
 - The presentation module is compiled against the installed Qt. The
-  `nocturne-greeter-check` hook rebuilds it after Qt/Quickshell upgrades
-  (`nocturne-greeter-update`); if that fails, rebuild the package by hand
+  `limiar-greeter-check` hook rebuilds it after Qt/Quickshell upgrades
+  (`limiar-greeter-update`); if that fails, rebuild the package by hand
   (`makepkg -sif`). Until rebuilt, the
   greeter shows a notice and refuses to start sessions; log in on a TTY.
 
@@ -89,10 +89,10 @@ first: stopping the current display manager ends the graphical session.
 ### 1. Build and install the package (greetd stays disabled)
 
 ```sh
-cd ~/Documentos/nocturne-greeter/packaging/arch
-makepkg -sif         # builds, installs greetd/cage if missing, then nocturne-greeter
-/usr/lib/nocturne-greeter/nocturne-greeter-check
-cat /var/lib/nocturne-greeter/sessions.json
+cd ~/Documentos/limiar-greeter/packaging/arch
+makepkg -sif         # builds, installs greetd/cage if missing, then limiar-greeter
+/usr/lib/limiar-greeter/limiar-greeter-check
+cat /var/lib/limiar-greeter/sessions.json
 systemctl is-enabled greetd   # expect: disabled
 ```
 
@@ -102,29 +102,29 @@ From **Ctrl+Alt+F3** (logged in):
 
 ```sh
 sudo systemctl stop plasmalogin    # ends the current desktop session
-sudo systemctl start greetd        # Umbra appears on VT1
+sudo systemctl start greetd        # Limiar appears on VT1
 ```
 
-On Umbra: choose your user and session (Hyprland or Hyprland (uwsm-managed)),
+On Limiar: choose your user and session (Hyprland or Hyprland (uwsm-managed)),
 type your password, Enter. Check the monitor, keyboard layout, mouse and that
-the session starts. Log out and confirm Umbra returns.
+the session starts. Log out and confirm Limiar returns.
 
 ### 3. If the screen stays black or Cage fails
 
 On **Ctrl+Alt+F3**:
 
 ```sh
-journalctl -b -t nocturne-greeter | tail -50
+journalctl -b -t limiar-greeter | tail -50
 journalctl -b -u greetd | tail -20
-journalctl -b -t nocturne-session | tail -20   # session launcher output
+journalctl -b -t limiar-session | tail -20   # session launcher output
 ```
 
 Your monitor is on the NVIDIA card. If wlroots picked the iGPU, pin it in
-`/etc/nocturne-greeter/greetd.toml` (kept on upgrades) by adding
+`/etc/limiar-greeter/greetd.toml` (kept on upgrades) by adding
 `WLR_DRM_DEVICES=/dev/dri/card1` after `env`:
 
 ```toml
-command = "systemd-cat --identifier=nocturne-greeter -- env WLR_DRM_DEVICES=/dev/dri/card1 XDG_CACHE_HOME=/var/cache/nocturne-greeter cage -s -- /usr/bin/quickshell --no-duplicate --path /usr/share/nocturne-greeter"
+command = "systemd-cat --identifier=limiar-greeter -- env WLR_DRM_DEVICES=/dev/dri/card1 XDG_CACHE_HOME=/var/cache/limiar-greeter cage -s -- /usr/bin/quickshell --no-duplicate --path /usr/share/limiar-greeter"
 ```
 
 Check the card first (`for c in /sys/class/drm/card*-*; do echo $c $(cat $c/status); done`);
@@ -153,7 +153,7 @@ From Ctrl+Alt+F3:
 sudo systemctl disable greetd
 sudo systemctl enable plasmalogin
 sudo reboot
-# optional: sudo pacman -R nocturne-greeter
+# optional: sudo pacman -R limiar-greeter
 ```
 
 Three wrong passwords lock the account for 10 minutes (distribution
