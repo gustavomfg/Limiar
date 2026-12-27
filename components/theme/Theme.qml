@@ -13,7 +13,7 @@ QtObject {
     readonly property color glass: Qt.rgba(29 / 255, 23 / 255, 51 / 255, 0.62)
     readonly property color glassHover: Qt.rgba(62 / 255, 52 / 255, 96 / 255, 0.72)
     readonly property color veil: "#1d1733"
-    readonly property real veilOpacity: 0.60
+    readonly property real veilOpacity: 0.45
     readonly property color text: "#fbf6ff"
     readonly property color textSoft: "#f3ecff"
     readonly property color placeholder: "#cfc3e3"
@@ -79,6 +79,7 @@ QtObject {
     readonly property int blurSourceWidth: 480   // reduced wallpaper used only for the blur
     readonly property real blur: 1.0
     readonly property int blurMax: 64            // ~30 px on screen
+    readonly property real blurSaturation: 0.25  // brings the wallpaper colours through the veil
     readonly property real grainOpacity: 0.06    // dither against banding on 16-bit surfaces
 
     // ---------- shade behind text on the bare wallpaper ----------

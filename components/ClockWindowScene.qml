@@ -107,6 +107,7 @@ Item {
             blurEnabled: true
             blur: Theme.blur
             blurMax: Theme.blurMax
+            saturation: Theme.blurSaturation
         }
         Rectangle {
             anchors.fill: parent
