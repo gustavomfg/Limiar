@@ -23,6 +23,23 @@ Item {
     readonly property bool hasWallpaper: sharp.status === Image.Ready
     readonly property real baselineY: Theme.clockBaseline * s
 
+    component ClockText: Text {
+        color: "white"
+        font.family: Theme.displayFamily
+        font.weight: Theme.displayWeight
+        font.pixelSize: Theme.clockSize * scene.s
+        font.features: ({ "tnum": 1 })
+        renderType: Text.CurveRendering
+    }
+
+    // Scales from the centre of the digits (half cap height).
+    component ClockZoom: Scale {
+        origin.x: digits.width / 2
+        origin.y: hours.baselineOffset - Theme.clockSize * scene.s * 0.36
+        xScale: scene.zoom
+        yScale: scene.zoom
+    }
+
     // ---------- fallback ----------
     Rectangle {
         id: pastel
@@ -105,23 +122,30 @@ Item {
         visible: false
         layer.enabled: true
 
-        Text {
+        // Hours, colon and minutes are separate so the colon has its own room
+        // and height. Tabular digits keep every piece in place all day.
+        Item {
             id: digits
             x: Theme.marginLeft * scene.s
-            y: scene.baselineY - baselineOffset
-            text: Qt.formatTime(scene.now, "HH:mm")
-            color: "white"
-            font.family: Theme.displayFamily
-            font.weight: Theme.displayWeight
-            font.pixelSize: Theme.clockSize * scene.s
-            font.letterSpacing: Theme.clockTracking * scene.s
-            renderType: Text.CurveRendering
-            // Scales from the centre of the digits (half cap height).
-            transform: Scale {
-                origin.x: digits.contentWidth / 2
-                origin.y: digits.baselineOffset - Theme.clockSize * scene.s * 0.36
-                xScale: scene.zoom
-                yScale: scene.zoom
+            y: scene.baselineY - hours.baselineOffset
+            width: minutes.x + minutes.width
+            height: hours.height
+            transform: ClockZoom {}
+
+            ClockText {
+                id: hours
+                text: Qt.formatTime(scene.now, "HH")
+            }
+            ClockText {
+                id: colon
+                x: hours.width + Theme.clockColonGap * scene.s
+                y: -Theme.clockColonLift * scene.s
+                text: ":"
+            }
+            ClockText {
+                id: minutes
+                x: colon.x + colon.width + Theme.clockColonGap * scene.s
+                text: Qt.formatTime(scene.now, "mm")
             }
         }
     }

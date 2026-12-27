@@ -40,7 +40,8 @@ QtObject {
     // ---------- layout (1080p base) ----------
     readonly property real marginLeft: 120
     readonly property real clockSize: 330
-    readonly property real clockTracking: -10
+    readonly property real clockColonGap: 8       // extra room on each side of the ":"
+    readonly property real clockColonLift: 28     // centres the ":" on the digits
     readonly property real clockBaseline: 770
     readonly property real dateSize: 26
     readonly property real dateGap: 30
