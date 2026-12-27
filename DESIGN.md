@@ -98,6 +98,7 @@ Os tokens ficam em `components/theme/Theme.qml`; este documento explica o porqu�
 1. **Camada nítida:** o wallpaper em `PreserveAspectCrop`, decodificado na largura da tela.
 2. **Camada de véu:** uma cópia reduzida (`blurSourceWidth` = 480 px) passa por `MultiEffect` com blur máximo (`blurMax` 64, cerca de 30 px na tela), recebe o véu `#1D1733` a 60% e um grão em mosaico a 6%. O conjunto é renderizado uma vez em layer.
 3. **Máscara:** o texto `HH:mm`, invisível, em layer. Um `MultiEffect` aplica a camada de véu com a máscara invertida: onde há dígito, aparece a camada nítida.
+4. **Borda:** um contorno claro de 2 px (`text` a 55%) destaca os dígitos em qualquer wallpaper e some junto com o véu na saída.
 
 O blur é calculado uma vez. Durante a saída, só a passada de máscara roda de novo (o relógio escala e o véu perde opacidade). O relógio só atualiza na virada do minuto.
 
@@ -121,7 +122,7 @@ O blur é calculado uma vez. Durante a saída, só a passada de máscara roda de
 
 **Bricolage Grotesque** (OFL), empacotada em `assets/fonts/` e carregada por `FontLoader`. Se o arquivo faltar, o Qt cai em `sans-serif`.
 
-- **Relógio:** ExtraBold (800), 330 px, tracking −10 px, `HH:mm`, renderizado com `CurveRendering` para a máscara ficar limpa ao crescer 2,4×.
+- **Relógio:** ExtraBold (800), 330 px, `HH:mm` com dígitos tabulares (`tnum`), para nada se mover na virada do minuto. O `:` tem 8 px extras de cada lado e sobe 28 px, até o centro vertical dos dígitos. Renderizado com `CurveRendering` para a máscara ficar limpa ao crescer 2,4×.
 - **Data:** Medium (500), 26 px, 30 px abaixo da linha de base do relógio. Em pt-BR: "Terça-feira, 15 de dezembro"; em inglês: "Tuesday, 15 December".
 - **Nome, campo:** Medium, 18 px. O nome é cortado com reticências acima de 150 px.
 - **Mensagens e controles:** Medium, 16 px.
