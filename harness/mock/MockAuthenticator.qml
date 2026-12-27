@@ -84,15 +84,6 @@ Item {
         return true;
     }
 
-    function disconnectBackend() {
-        if (!active)
-            return;
-        active = false;
-        responseRequired = false;
-        resultTimer.stop();
-        backendError("MOCK BACKEND DISCONNECTED", generation);
-    }
-
     property int resultGeneration: 0
 
     Timer {

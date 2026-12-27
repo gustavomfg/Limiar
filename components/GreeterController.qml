@@ -174,11 +174,6 @@ Item {
             successTimeline.restart();
     }
 
-    // Keep the preview API while the real backend boundary is built separately.
-    function completePreviewSuccess() {
-        completeAuthentication();
-    }
-
     function returnToIdle() {
         if (isIdle || phase === GreeterController.ReturnToIdle)
             return;
