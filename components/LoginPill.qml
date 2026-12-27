@@ -88,10 +88,22 @@ FocusScope {
         height: Theme.pillHeight * root.s
         radius: Theme.pillRadius * root.s
         color: Theme.glass
-        border.width: (root.error || root.focused) ? Theme.ringWidth * root.s : 0
-        border.color: root.error ? Theme.error : Theme.accent
-        Behavior on border.color { ColorAnimation { duration: Theme.hoverDuration } }
         transform: Translate { id: shakeShift }
+
+        // Outline: faint on focus, stronger while there is text, full on error.
+        // The focus line sits just inside the pill, with glass on both sides:
+        // on the edge, a faint line blends into light wallpapers.
+        Rectangle {
+            objectName: "outline"
+            readonly property real strength: !root.focused ? 0 : field.length > 0 ? Theme.focusTypingOpacity : Theme.focusOpacity
+            anchors.fill: parent
+            anchors.margins: root.error ? 0 : Theme.focusInset * root.s
+            radius: parent.radius - anchors.margins
+            color: "transparent"
+            border.width: root.error ? Theme.ringWidth * root.s : Math.max(1, Theme.focusWidth * root.s)
+            border.color: root.error ? Theme.error : Qt.alpha(Theme.accent, strength)
+            Behavior on border.color { ColorAnimation { duration: Theme.hoverDuration } }
+        }
 
         MouseArea {
             // A click anywhere on the pill wakes the greeter and focuses the field.

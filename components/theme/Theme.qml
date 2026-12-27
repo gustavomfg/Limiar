@@ -71,7 +71,11 @@ QtObject {
     readonly property real menuItemHeight: 44
     readonly property real menuWidth: 240
     readonly property real iconSize: 20
-    readonly property real ringWidth: 2
+    readonly property real ringWidth: 2          // error outline and focused glass buttons
+    readonly property real focusWidth: 1         // login pill in focus
+    readonly property real focusInset: 2         // keeps glass on both sides of the line
+    readonly property real focusOpacity: 0.40    // empty field
+    readonly property real focusTypingOpacity: 0.80
     readonly property real caretWidth: 2
     readonly property real emptyButtonOpacity: 0.55
 

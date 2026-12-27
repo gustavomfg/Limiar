@@ -143,7 +143,8 @@ O layout escala só pela altura. Em telas ultralargas, o relógio continua à es
 
 560 × 68 px, raio 34, vidro. Da esquerda para a direita: avatar de 48 px (foto do AccountsService recortada em círculo, ou a inicial sobre o acento), nome, divisor, campo e botão circular de 48 px com a seta.
 
-- **Foco:** contorno de 2 px no acento. **Erro:** contorno na cor de erro.
+- **Foco:** contorno de 1 px no acento, a 40% com o campo vazio e a 80% quando há texto, com transição de 140 ms. Fica 2 px para dentro da borda, com vidro dos dois lados, para aparecer também em wallpaper claro; o cursor aceso no acento completa o sinal de foco.
+- **Erro:** contorno de 2 px na cor de erro, opaco, na borda da pílula.
 - **Campo:** pontos `•` com espaçamento de 1,5 px; quando o PAM pede uma resposta visível (OTP), o texto aparece normal. Máximo de 256 caracteres.
 - **Cursor próprio:** fica aceso enquanto se digita e volta a piscar 500 ms depois, num ciclo de 1 s com fade. Com movimento reduzido, fica aceso.
 - **Botão:** fica a 55% de opacidade com o campo vazio. Em repouso, um clique só desperta a tela.
