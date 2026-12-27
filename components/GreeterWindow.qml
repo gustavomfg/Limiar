@@ -225,6 +225,11 @@ FloatingWindow {
             visible: opacity > .001
             transform: Translate { y: window.exitShift * canvas.s }
 
+            TextShade {
+                target: dateLabel
+                s: canvas.s
+            }
+
             Text {
                 id: dateLabel
                 x: Theme.marginLeft * canvas.s
@@ -279,7 +284,13 @@ FloatingWindow {
                 enabled: greeterController.phase !== GreeterController.Success
             }
 
+            TextShade {
+                target: noticeLabel
+                s: canvas.s
+            }
+
             Text {
+                id: noticeLabel
                 objectName: "noticeText"
                 visible: window.noticeText.length > 0
                 x: Theme.marginLeft * canvas.s

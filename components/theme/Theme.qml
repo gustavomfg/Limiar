@@ -81,6 +81,11 @@ QtObject {
     readonly property int blurMax: 64            // ~30 px on screen
     readonly property real grainOpacity: 0.06    // dither against banding on 16-bit surfaces
 
+    // ---------- shade behind text on the bare wallpaper ----------
+    readonly property real shadeOpacity: 0.72
+    readonly property real shadeMargin: 13
+    readonly property real shadeBlur: 24
+
     // ---------- durations (ms) ----------
     readonly property int caretBlinkPeriod: 1000  // one full on/off cycle
     readonly property int caretRestDelay: 500     // solid while typing, blinks again after this

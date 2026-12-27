@@ -38,6 +38,7 @@ common_components=(
     GlassButton.qml
     GlassMenu.qml
     UiText.qml
+    TextShade.qml
     UiIcon.qml
     theme/qmldir
     theme/Theme.qml

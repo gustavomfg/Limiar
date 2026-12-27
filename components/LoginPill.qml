@@ -348,7 +348,13 @@ FocusScope {
         width: body.width
         height: 44 * root.s
 
+        TextShade {
+            target: messageLabel
+            s: root.s
+        }
+
         Text {
+            id: messageLabel
             x: 24 * root.s
             y: 14 * root.s
             width: parent.width - x
