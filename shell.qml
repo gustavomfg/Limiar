@@ -9,6 +9,7 @@ ShellRoot {
     id: shell
 
     Component.onCompleted: {
+        Theme.themeAccent = Quickshell.env("LIMIAR_ACCENT") || "";
         const chosen = Quickshell.env("LIMIAR_LANGUAGE") || "";
         Strings.language = chosen === "en" || chosen === "pt-BR" ? chosen : (Quickshell.env("LANG") || "").startsWith("pt") ? "pt-BR" : "en";
     }

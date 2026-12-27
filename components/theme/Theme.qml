@@ -7,9 +7,15 @@ import QtQuick
 // their scale factor.
 QtObject {
     // ---------- colour ----------
-    readonly property color accent: "#ffc9b5"
+    // Main colour of the desktop theme as RRGGBB (LIMIAR_ACCENT); empty or
+    // malformed keeps the peach. Lightness is clamped so any hue stays
+    // readable on the glass and under its ink.
+    property string themeAccent: ""
+    readonly property bool themed: /^#?[0-9a-fA-F]{6}$/.test(themeAccent)
+    readonly property color themeColor: themed ? "#" + themeAccent.replace("#", "") : "#ffc9b5"
+    readonly property color accent: themed ? Qt.hsla(Math.max(0, themeColor.hslHue), themeColor.hslSaturation, Math.min(0.90, Math.max(0.80, themeColor.hslLightness)), 1) : themeColor
     // "onAccent" in the palette: QML treats on<Prop> names as signal handlers.
-    readonly property color accentInk: "#3a1d14"
+    readonly property color accentInk: themed ? Qt.hsla(Math.max(0, themeColor.hslHue), Math.min(0.49, themeColor.hslSaturation), 0.15, 1) : "#3a1d14"
     readonly property color glass: Qt.rgba(29 / 255, 23 / 255, 51 / 255, 0.62)
     readonly property color glassHover: Qt.rgba(62 / 255, 52 / 255, 96 / 255, 0.72)
     readonly property color veil: "#1d1733"
@@ -20,7 +26,7 @@ QtObject {
     readonly property color divider: Qt.rgba(251 / 255, 246 / 255, 255 / 255, 0.20)
     readonly property color error: "#ffb4ab"
     readonly property color errorText: "#ffd8d2"
-    readonly property color selection: Qt.rgba(255 / 255, 201 / 255, 181 / 255, 0.35)
+    readonly property color selection: Qt.alpha(accent, 0.35)
     readonly property color selectedText: "#fbf6ff"
     readonly property color black: "#000000"
     // Fallback when no wallpaper is readable: a pastel gradient.

@@ -322,12 +322,10 @@ FocusScope {
             Accessible.role: Accessible.Button
             Accessible.name: Strings.signIn
 
-            Image {
+            UiIcon {
                 anchors.centerIn: parent
                 width: 22 * root.s
-                height: width
-                sourceSize: Qt.size(width * 2, height * 2)
-                source: "../assets/icons/relogio/arrow-right.svg"
+                name: "arrow-right"
                 // While PAM works the arrow breathes instead of a spinner.
                 property real breath: 1
                 opacity: breath

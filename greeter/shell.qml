@@ -31,6 +31,7 @@ ShellRoot {
         }
         // After the probe: copy must never stand between login and the gate.
         Strings.language = root.interfaceLanguage();
+        Theme.themeAccent = Quickshell.env("LIMIAR_ACCENT") || "";
     }
 
     Connections {

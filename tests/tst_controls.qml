@@ -202,4 +202,29 @@ TestCase {
         compare(scene.baselineY, Theme.clockBaseline * 2);
         scene.s = 1;
     }
+
+    function luminance(c) {
+        const f = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+
+    function test_accentFollowsTheme() {
+        verify(Qt.colorEqual(Theme.accent, "#ffc9b5"));
+        verify(Qt.colorEqual(Theme.accentInk, "#3a1d14"));
+        Theme.themeAccent = "c2c1ff";
+        verify(Theme.themed);
+        fuzzyCompare(Theme.accent, "#c2c1ff", 2);
+        // Any hue stays readable: ink on the accent, accent on the glass.
+        for (const hex of ["0000ff", "000000", "ffffff", "ff0000", "00ff00", "763940", "#808080"]) {
+            Theme.themeAccent = hex;
+            const accent = luminance(Theme.accent);
+            verify((accent + 0.05) / (luminance(Theme.accentInk) + 0.05) >= 4.5, "ink on " + hex);
+            verify((accent + 0.05) / (0.068 + 0.05) >= 3, "glass under " + hex);
+        }
+        for (const bad of ["", "red", "12345", "c2c1ff0"]) {
+            Theme.themeAccent = bad;
+            verify(Qt.colorEqual(Theme.accent, "#ffc9b5"));
+        }
+        Theme.themeAccent = "";
+    }
 }
