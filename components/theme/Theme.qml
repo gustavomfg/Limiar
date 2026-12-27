@@ -42,6 +42,8 @@ QtObject {
     readonly property real clockSize: 330
     readonly property real clockColonGap: 8       // extra room on each side of the ":"
     readonly property real clockColonLift: 28     // centres the ":" on the digits
+    readonly property real clockEdgeWidth: 2
+    readonly property real clockEdgeOpacity: 0.55
     readonly property real clockBaseline: 770
     readonly property real dateSize: 26
     readonly property real dateGap: 30

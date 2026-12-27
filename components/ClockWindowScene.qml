@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import "theme"
 
 // "Relógio janela": the whole screen is the wallpaper, blurred and darkened;
@@ -24,6 +25,13 @@ Item {
     readonly property real baselineY: Theme.clockBaseline * s
 
     component ClockText: Text {
+        id: piece
+        // PathText places the top of the ink, not the line box, at its y.
+        readonly property real inkTop: y + baselineOffset + ink.tightBoundingRect.y
+        readonly property TextMetrics ink: TextMetrics {
+            font: piece.font
+            text: piece.text
+        }
         color: "white"
         font.family: Theme.displayFamily
         font.weight: Theme.displayWeight
@@ -159,6 +167,48 @@ Item {
         maskThresholdMin: 0.5
         maskSpreadAtMin: 0.6
         opacity: scene.veilAmount
+        visible: opacity > 0
+    }
+
+    // ---------- thin light edge: the digits stand out on any wallpaper ----------
+    // Cut by the same mask, so only the outer half of the stroke shows. Fades
+    // with the veil: the final frame is the bare wallpaper.
+    Item {
+        id: edgeLayer
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+
+        Shape {
+            x: digits.x
+            y: digits.y
+            width: digits.width
+            height: digits.height
+            preferredRendererType: Shape.CurveRenderer
+            transform: ClockZoom {}
+
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: Theme.text
+                strokeWidth: 2 * Theme.clockEdgeWidth * scene.s
+                joinStyle: ShapePath.RoundJoin
+
+                PathText { x: hours.x; y: hours.inkTop; text: hours.text; font: hours.font }
+                PathText { x: colon.x; y: colon.inkTop; text: colon.text; font: colon.font }
+                PathText { x: minutes.x; y: minutes.inkTop; text: minutes.text; font: minutes.font }
+            }
+        }
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        source: edgeLayer
+        maskEnabled: true
+        maskInverted: true
+        maskSource: clockMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 0.6
+        opacity: Theme.clockEdgeOpacity * scene.veilAmount
         visible: opacity > 0
     }
 
