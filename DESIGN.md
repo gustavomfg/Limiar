@@ -21,7 +21,6 @@ typography:
     fontFamily: "Bricolage Grotesque"
     fontSize: "330px"
     fontWeight: 800
-    letterSpacing: "-10px"
   date:
     fontFamily: "Bricolage Grotesque"
     fontSize: "26px"
@@ -96,7 +95,7 @@ Os tokens ficam em `components/theme/Theme.qml`; este documento explica o porqu�
 ## Cena (`ClockWindowScene.qml`)
 
 1. **Camada nítida:** o wallpaper em `PreserveAspectCrop`, decodificado na largura da tela.
-2. **Camada de véu:** uma cópia reduzida (`blurSourceWidth` = 480 px) passa por `MultiEffect` com blur máximo (`blurMax` 64, cerca de 30 px na tela), recebe o véu `#1D1733` a 60% e um grão em mosaico a 6%. O conjunto é renderizado uma vez em layer.
+2. **Camada de véu:** uma cópia reduzida (`blurSourceWidth` = 480 px) passa por `MultiEffect` com blur máximo (`blurMax` 64, cerca de 30 px na tela) e saturação +25% (`blurSaturation`), recebe o véu `#1D1733` a 45% e um grão em mosaico a 6%. O conjunto é renderizado uma vez em layer.
 3. **Máscara:** o texto `HH:mm`, invisível, em layer. Um `MultiEffect` aplica a camada de véu com a máscara invertida: onde há dígito, aparece a camada nítida.
 4. **Borda:** um contorno claro de 2 px (`text` a 55%) destaca os dígitos em qualquer wallpaper e some junto com o véu na saída.
 
@@ -111,7 +110,8 @@ O blur é calculado uma vez. Durante a saída, só a passada de máscara roda de
 - **Accent (`#FFC9B5`):** avatar, botão de entrar, contorno de foco da pílula, cursor e foco dos botões de vidro. É a única cor saturada da interface.
 - **Accent ink (`#3A1D14`):** inicial do avatar sobre o acento. (No QML chama-se `accentInk`, porque nomes `on<Algo>` viram handlers de sinal.)
 - **Glass / glass hover:** fundo da pílula, dos controles e dos menus; o hover clareia e fica mais opaco.
-- **Veil (`#1D1733` a 60%):** escurece o wallpaper desfocado para o texto claro ter contraste em qualquer imagem.
+- **Veil (`#1D1733` a 45%):** escurece o wallpaper desfocado sem esconder as cores dele. Sozinho, não garante contraste em imagens claras; o vidro e a sombra de texto completam.
+- **Sombra de texto (`TextShade.qml`):** mancha difusa na cor do véu a 72%, com margem de 13 px e blur de 24 px, atrás dos textos que ficam direto sobre o wallpaper (data, mensagens da pílula e avisos do rodapé). Quase some em imagens escuras. A borda da sombra da data mal alcança a base dos dígitos (até 10 níveis de 255 em fundo branco).
 - **Text / text soft:** nome, campo e controles; a data usa o tom suave.
 - **Placeholder:** "Senha"/"Password", legendas de menu e avisos neutros (Caps Lock).
 - **Error / error text:** contorno da pílula na falha e a mensagem de erro, sempre acompanhados de texto, nunca só cor.
