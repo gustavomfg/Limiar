@@ -1,15 +1,6 @@
 # Runtime / harness logs
 logs/
 
-# Local snapshots created before Git history existed
-backups/
-
-# Local-only restore helpers require the snapshots above
-scripts/restore-*.sh
-
-# Impeccable local cache
-.impeccable/*.cache.json
-
 # Temporary/runtime files
 *.log
 *.tmp
@@ -21,8 +12,7 @@ __pycache__/
 .DS_Store
 *~
 
-# Pre-Git prototype kept locally
-shell-v01.qml
+# Compiled presentation module and reports
 build/
 
 # Release and makepkg output
