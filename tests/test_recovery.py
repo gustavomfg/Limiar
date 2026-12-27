@@ -4,6 +4,7 @@ import importlib.machinery
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -93,14 +94,48 @@ class RecoveryTests(unittest.TestCase):
         self.assertNotIn('XCURSOR_THEME', stdout)
         self.assertNotIn('XCURSOR_SIZE', stdout)
 
-    def check_launcher(self, status, expected, noise='', environment=None):
+    def test_published_accent_and_wallpaper(self):
+        def publish(folder):
+            (folder / 'current').write_bytes(b'image')
+            (folder / 'accent').write_text('c2c1ff\n')
+        stdout = self.check_launcher(0, 'systemd-cat', publish=publish)
+        self.assertIn('LIMIAR_ACCENT=c2c1ff\n', stdout)
+        self.assertNotIn('LIMIAR_WALLPAPER', stdout)
+        stdout = self.check_launcher(0, 'systemd-cat', publish=publish, environment='LIMIAR_ACCENT=ffc9b5\n')
+        self.assertIn('LIMIAR_ACCENT=ffc9b5\n', stdout)
+        self.assertNotIn('c2c1ff', stdout)
+
+    def test_published_files_cannot_stall_the_login(self):
+        def fifos(folder):
+            os.mkfifo(folder / 'current')
+            os.mkfifo(folder / 'accent')
+        stdout = self.check_launcher(0, 'systemd-cat', publish=fifos)
+        self.assertIn('LIMIAR_WALLPAPER=/dev/null\n', stdout)
+        self.assertNotIn('LIMIAR_ACCENT', stdout)
+
+        def hostile(folder):
+            with open(folder / 'current', 'wb') as file:
+                file.truncate(65 * 1024 * 1024)
+            (folder / 'accent').write_text('$(id)\nLD_PRELOAD=/tmp/evil.so\n')
+        stdout = self.check_launcher(0, 'systemd-cat', publish=hostile)
+        self.assertIn('LIMIAR_WALLPAPER=/dev/null\n', stdout)
+        self.assertNotIn('LIMIAR_ACCENT', stdout)
+        self.assertNotIn('LD_PRELOAD', stdout)
+
+    def check_launcher(self, status, expected, noise='', environment=None, publish=None):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
+            published = work / 'published'
+            published.mkdir()
+            if publish:
+                publish(published)
             checker = work / 'check'
             checker.write_text(f'#!/bin/sh\necho "{noise}"\nexit {status}\n')
             checker.chmod(0o755)
             source = (ROOT / 'system/limiar-greeter-start').read_text()
             source = source.replace('/usr/lib/limiar-greeter/limiar-greeter-check', str(checker))
+            self.assertIn('published=/var/lib/limiar\n', source)
+            source = source.replace('published=/var/lib/limiar\n', f'published={published}\n')
             env_file = work / 'environment'
             if environment is not None:
                 env_file.write_text(environment)
@@ -112,7 +147,7 @@ class RecoveryTests(unittest.TestCase):
                 source = source.replace('/usr/bin/' + binary, str(stub))
             launcher = work / 'start'
             launcher.write_text(source)
-            result = subprocess.run(['bash', str(launcher)], capture_output=True, text=True, check=True)
+            result = subprocess.run(['bash', str(launcher)], capture_output=True, text=True, check=True, timeout=10)
             self.assertIn(expected, result.stdout)
             if expected == 'agreety':
                 self.assertIn('--cmd\n/usr/lib/limiar-greeter/limiar-recovery-session', result.stdout)

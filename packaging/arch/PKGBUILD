@@ -26,9 +26,11 @@ depends=(
     'gcc'
     'pkgconf'
     'python'
+    'python-pillow'
     'adwaita-fonts'
     'noto-fonts'
 )
+optdepends=('ffmpeg: video wallpapers in limiar-wallpaper')
 backup=('etc/limiar-greeter/greetd.toml' 'etc/limiar-greeter/environment')
 options=('!debug')
 install=limiar-greeter.install
@@ -81,6 +83,8 @@ package() {
     install -Dm755 "$repo/system/limiar-greeter-sessions" "$pkgdir/usr/lib/limiar-greeter/limiar-greeter-sessions"
     install -Dm755 "$repo/system/limiar-greeter-check" "$pkgdir/usr/lib/limiar-greeter/limiar-greeter-check"
     install -Dm755 "$repo/system/limiar-greeter-update" "$pkgdir/usr/lib/limiar-greeter/limiar-greeter-update"
+    install -Dm755 "$repo/system/limiar-wallpaper" "$pkgdir/usr/bin/limiar-wallpaper"
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$repo"/system/limiar-wallpaper.{service,path,timer}
     # Sources for the automatic rebuild after Qt updates (like a DKMS module).
     install -Dm755 "$repo/scripts/build-presentation-probe.sh" "$pkgdir/usr/src/limiar-greeter/scripts/build-presentation-probe.sh"
     install -Dm644 -t "$pkgdir/usr/src/limiar-greeter/presentation" \

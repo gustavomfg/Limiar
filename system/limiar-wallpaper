@@ -1,0 +1,328 @@
+#!/usr/bin/python3 -I
+"""Publish the desktop wallpaper and accent colour to the Limiar greeter.
+
+Runs as the desktop user, never as root. The greeter cannot read anyone's
+home, so this copies the image to /var/lib/limiar, a directory that
+`limiar-wallpaper enable` hands to one user.
+
+  limiar-wallpaper enable          keep the login in step with the desktop
+  limiar-wallpaper disable         stop following (the last image stays)
+  limiar-wallpaper sync            publish now, if something changed
+  limiar-wallpaper set IMAGE       publish this image (for hooks of other tools)
+  limiar-wallpaper status          show what was detected
+"""
+import argparse
+import colorsys
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+DEST = Path(os.environ.get("LIMIAR_STATE_DIR") or "/var/lib/limiar")
+UNITS = ["limiar-wallpaper.path", "limiar-wallpaper.timer"]
+VIDEO = {".mp4", ".mkv", ".webm", ".mov", ".avi"}
+IMAGE = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".avif"}
+MAX_SIDE = 3840
+MAX_BYTES = 32 * 1024 * 1024   # below the limit enforced by limiar-greeter-start
+
+
+class Failure(Exception):
+    pass
+
+
+def xdg(variable, default):
+    value = os.environ.get(variable, "")
+    return Path(value) if value.startswith("/") else Path.home() / default
+
+
+def output_of(*command):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def read(path):
+    try:
+        return Path(path).read_text(errors="replace")
+    except OSError:
+        return ""
+
+
+def processes():
+    """Command lines of this user's processes, by name."""
+    found = {}
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            if entry.stat().st_uid != os.getuid():
+                continue
+            argv = [os.fsdecode(a) for a in (entry / "cmdline").read_bytes().split(b"\0") if a]
+        except OSError:
+            continue
+        if argv:
+            found.setdefault(Path(argv[0]).name, []).append(argv)
+    return found
+
+
+def local_path(text):
+    """A path or file:// URL as a Path, or None."""
+    text = text.strip().strip("'\"")
+    if text.startswith("file:"):
+        text = unquote(urlparse(text).path)
+    text = os.path.expanduser(text)
+    return Path(text) if text.startswith("/") else None
+
+
+# ---------- one function per wallpaper tool: its current image, or None ----------
+
+def caelestia(running):
+    shells = running.get("qs", []) + running.get("quickshell", []) + running.get("caelestia-shell", [])
+    if not any("caelestia" in arg for argv in shells for arg in argv):
+        return None
+    return local_path(read(xdg("XDG_STATE_HOME", ".local/state") / "caelestia/wallpaper/path.txt"))
+
+
+def swww(running):
+    for name in ("awww", "swww"):   # awww is the renamed swww
+        if name + "-daemon" in running:
+            match = re.search(r"displaying: image: (.+)$", output_of(name, "query"), re.M)
+            if match:
+                return local_path(match[1])
+    return None
+
+
+def hyprpaper(running):
+    if "hyprpaper" not in running:
+        return None
+    sources = (output_of("hyprctl", "hyprpaper", "listactive"),
+               read(xdg("XDG_CONFIG_HOME", ".config") / "hypr/hyprpaper.conf"))
+    for text in sources:
+        # "eDP-1 = /img", "wallpaper = eDP-1, contain:/img" or "path = /img"
+        for line in text.splitlines():
+            if re.match(r"\s*(#|preload|splash|ipc)", line):
+                continue
+            match = re.search(r"=\s*(?:[^,/~]*,)?\s*(?:contain:|tile:)?([/~].*)$", line)
+            if match:
+                return local_path(match[1])
+    return None
+
+
+def swaybg(running):
+    for argv in running.get("swaybg", []):
+        for i, arg in enumerate(argv):
+            if arg in ("-i", "--image") and i + 1 < len(argv):
+                return local_path(argv[i + 1])
+            if arg.startswith("--image="):
+                return local_path(arg.split("=", 1)[1])
+    return None
+
+
+def gnome(running):
+    if "gnome-shell" not in running:
+        return None
+    dark = "dark" in output_of("gsettings", "get", "org.gnome.desktop.interface", "color-scheme")
+    key = "picture-uri-dark" if dark else "picture-uri"
+    return local_path(output_of("gsettings", "get", "org.gnome.desktop.background", key))
+
+
+def plasma(running):
+    if "plasmashell" not in running:
+        return None
+    text = read(xdg("XDG_CONFIG_HOME", ".config") / "plasma-org.kde.plasma.desktop-appletsrc")
+    match = re.search(r"^\[Containments\]\[\d+\]\[Wallpaper\]\[org\.kde\.image\]\[General\]\n(?:(?!\[).*\n)*?Image=(.+)$",
+                      text, re.M)
+    path = local_path(match[1]) if match else None
+    if path and path.is_dir():   # a wallpaper package: take its largest image
+        images = [p for p in (path / "contents/images").glob("*") if p.suffix.lower() in IMAGE]
+        path = max(images, key=lambda p: p.stat().st_size, default=None)
+    return path
+
+
+SOURCES = [caelestia, swww, hyprpaper, swaybg, gnome, plasma]
+
+
+def detect():
+    running = processes()
+    for source in SOURCES:
+        path = source(running)
+        if path and path.is_file():
+            return source.__name__, path
+    return None, None
+
+
+# ---------- colours ----------
+
+def theme_accent(source):
+    """The main colour of the desktop theme, when the tool has one."""
+    if source != "caelestia":
+        return None
+    try:
+        scheme = json.loads(read(xdg("XDG_STATE_HOME", ".local/state") / "caelestia/scheme.json"))
+        colour = scheme["colours"]["primary"].lstrip("#").lower()
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return colour if re.fullmatch(r"[0-9a-f]{6}", colour) else None
+
+
+def image_accent(image):
+    """The most present vivid hue; None for a grey image."""
+    bins = {}
+    small = image.resize((64, 64)).tobytes()
+    for r, g, b in zip(small[0::3], small[1::3], small[2::3]):
+        hue, light, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        weight = sat * (1 - abs(2 * light - 1))
+        entry = bins.setdefault(int(hue * 24) % 24, [0, 0, 0, 0])
+        for i, value in enumerate((weight, r * weight, g * weight, b * weight)):
+            entry[i] += value
+    total, *rgb = max(bins.values())
+    if total < 64 * 64 * 0.01:
+        return None
+    return "%02x%02x%02x" % tuple(round(c / total) for c in rgb)
+
+
+# ---------- publishing ----------
+
+def write(name, data):
+    """Replace a published file atomically; the greeter never sees half of it."""
+    handle, temporary = tempfile.mkstemp(prefix=".new-", dir=DEST)
+    try:
+        with os.fdopen(handle, "wb") as file:
+            file.write(data)
+            os.fchmod(file.fileno(), 0o644)
+        os.replace(temporary, DEST / name)
+    except BaseException:
+        os.unlink(temporary)
+        raise
+
+
+def video_frame(path):
+    if not shutil.which("ffmpeg"):
+        raise Failure("video wallpapers need ffmpeg")
+    result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1", "-f", "image2pipe",
+                             "-c:v", "png", "-"], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    if not result.stdout:
+        raise Failure("could not read a frame of %s" % path)
+    return result.stdout
+
+
+def publish(path, accent=None):
+    import io
+    from PIL import Image, ImageOps
+
+    data = video_frame(path) if path.suffix.lower() in VIDEO else path.read_bytes()
+    try:
+        with Image.open(io.BytesIO(data)) as original:
+            kind = original.format
+            turned = original.getexif().get(0x0112, 1) != 1
+            image = ImageOps.exif_transpose(original).convert("RGB")
+    except (OSError, ValueError, Image.DecompressionBombError) as error:
+        raise Failure("cannot read %s: %s" % (path, error)) from None
+
+    # JPEG and PNG go through untouched; anything else becomes a JPEG Qt reads.
+    if kind not in ("JPEG", "PNG") or turned or max(image.size) > MAX_SIDE or len(data) > MAX_BYTES:
+        image.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
+        buffer = io.BytesIO()
+        image.save(buffer, "JPEG", quality=95, subsampling=0)
+        data = buffer.getvalue()
+
+    accent = accent or image_accent(image)
+    average = "%02x%02x%02x" % image.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+    write("current", data)
+    write("wallpaper.color", (average + "\n").encode())   # used by handoff/
+    write("accent", ((accent or "") + "\n").encode())
+    return accent
+
+
+def stamp_file():
+    return xdg("XDG_STATE_HOME", ".local/state") / "limiar/wallpaper.json"
+
+
+def update(path, accent, force):
+    path = path.resolve()
+    try:
+        info = path.stat()
+    except OSError as error:
+        raise Failure(str(error)) from None
+    if not stat.S_ISREG(info.st_mode):
+        raise Failure("%s is not a file" % path)
+    if not os.access(DEST, os.W_OK | os.X_OK):
+        raise Failure("%s is not writable by you; run: limiar-wallpaper enable" % DEST)
+
+    stamp = json.dumps([str(DEST), str(path), info.st_mtime_ns, info.st_size, accent])
+    if not force and read(stamp_file()) == stamp and (DEST / "current").is_file():
+        return False
+    used = publish(path, accent)
+    stamp_file().parent.mkdir(parents=True, exist_ok=True)
+    stamp_file().write_text(stamp)
+    print("limiar-wallpaper: %s (accent %s)" % (path, "#" + used if used else "default"))
+    return True
+
+
+def enable():
+    if os.getuid() == 0:
+        raise Failure("run this as your desktop user, without sudo")
+    if not (DEST.is_dir() and DEST.stat().st_uid == os.getuid()):
+        print("Giving %s to your user (sudo may ask for your password)." % DEST)
+        subprocess.run(["sudo", "install", "-d", "-m", "755", "-o", str(os.getuid()), "-g", str(os.getgid()),
+                        str(DEST)], check=True)
+    subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
+    subprocess.run(["systemctl", "--user", "enable", "--now", *UNITS], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="limiar-wallpaper", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    commands.add_parser("enable")
+    commands.add_parser("disable")
+    commands.add_parser("status")
+    sync = commands.add_parser("sync")
+    sync.add_argument("--settle", type=float, default=0, help="wait this many seconds first")
+    sync.add_argument("--force", action="store_true", help="publish even if nothing changed")
+    setter = commands.add_parser("set")
+    setter.add_argument("image", type=Path)
+    setter.add_argument("--accent", help="RRGGBB; default: taken from the image")
+    args = parser.parse_args()
+
+    if args.command == "disable":
+        subprocess.run(["systemctl", "--user", "disable", "--now", *UNITS], check=True)
+        return
+    if args.command == "set":
+        accent = (args.accent or "").lstrip("#").lower()
+        if accent and not re.fullmatch(r"[0-9a-f]{6}", accent):
+            raise Failure("--accent must be RRGGBB")
+        update(args.image, accent or None, True)
+        return
+    if args.command == "enable":
+        enable()
+    elif args.command == "sync":
+        time.sleep(max(0, args.settle))
+
+    source, path = detect()
+    if args.command == "status":
+        print("source: %s\nimage:  %s\naccent: %s\ntarget: %s (%s)" % (
+            source or "none detected", path or "-", theme_accent(source) or "from the image", DEST,
+            "writable" if os.access(DEST, os.W_OK) else "not writable; run: limiar-wallpaper enable"))
+        return
+    if not path:
+        print("limiar-wallpaper: no supported wallpaper tool is running; use: limiar-wallpaper set IMAGE")
+        return
+    update(path, theme_accent(source), args.command == "enable" or args.force)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Failure as error:
+        sys.exit("limiar-wallpaper: %s" % error)
+    except subprocess.CalledProcessError as error:
+        sys.exit("limiar-wallpaper: %s failed" % error.cmd[0])

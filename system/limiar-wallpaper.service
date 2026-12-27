@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish the desktop wallpaper to the Limiar login screen
+
+[Service]
+Type=oneshot
+# Tools write the image first and the colour scheme a moment later.
+ExecStart=/usr/bin/limiar-wallpaper sync --settle 2
+Nice=10

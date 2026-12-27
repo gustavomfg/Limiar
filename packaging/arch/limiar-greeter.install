@@ -7,6 +7,8 @@ post_install() {
 ==> Return with Ctrl+Alt+F3 and `sudo systemctl stop greetd` if anything is wrong.
 ==> When it works, switch the boot display manager:
 ==>     sudo systemctl disable <current-dm> && sudo systemctl enable greetd
+==> To make the login follow your desktop wallpaper, run as your user:
+==>     limiar-wallpaper enable
 MSG
 }
 

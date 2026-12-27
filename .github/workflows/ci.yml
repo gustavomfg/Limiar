@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: Install Arch build and test dependencies
         run: >-
-          pacman -Syu --noconfirm --needed git python quickshell greetd
+          pacman -Syu --noconfirm --needed git python python-pillow quickshell greetd
           greetd-agreety cage qt6-base qt6-declarative qt6-wayland qt6-svg
           wayland wayland-protocols pkgconf adwaita-fonts
           noto-fonts mesa dbus ripgrep

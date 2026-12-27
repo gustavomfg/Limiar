@@ -51,10 +51,30 @@ if [[ -r "$environment_file" ]]; then
                 [[ "$value" == en || "$value" == pt-BR ]] && greeter_env+=("LIMIAR_LANGUAGE=$value") ;;
             LIMIAR_WALLPAPER)
                 [[ "$value" =~ ^/[A-Za-z0-9._/-]{1,255}$ && "$value" != *..* ]] && greeter_env+=("LIMIAR_WALLPAPER=$value") ;;
+            LIMIAR_ACCENT)
+                [[ "$value" =~ ^#?[0-9A-Fa-f]{6}$ ]] && greeter_env+=("LIMIAR_ACCENT=$value") ;;
             LIMIAR_REDUCED_MOTION)
                 [[ "$value" =~ ^[01]$ ]] && greeter_env+=("LIMIAR_REDUCED_MOTION=$value") ;;
         esac
     done < "$environment_file"
+fi
+
+# Wallpaper and accent published by the desktop user (limiar-wallpaper).
+# That user can write here, so nothing in it may stall or bloat the login:
+# only regular files of a sane size are used. The administrator's keys win.
+published=/var/lib/limiar
+if [[ " ${greeter_env[*]} " != *" LIMIAR_WALLPAPER="* && -e "$published/current" ]]; then
+    size="$(stat -Lc %s -- "$published/current" 2>/dev/null || echo 0)"
+    if [[ ! -f "$published/current" ]] || ((size > 64 * 1024 * 1024)); then
+        greeter_env+=("LIMIAR_WALLPAPER=/dev/null")
+    fi
+fi
+if [[ " ${greeter_env[*]} " != *" LIMIAR_ACCENT="* && -f "$published/accent" && -r "$published/accent" ]]; then
+    accent=""
+    IFS= read -r -n 7 accent < "$published/accent" || true
+    if [[ "$accent" =~ ^#?[0-9A-Fa-f]{6}$ ]]; then
+        greeter_env+=("LIMIAR_ACCENT=$accent")
+    fi
 fi
 
 if ((status == 0)); then

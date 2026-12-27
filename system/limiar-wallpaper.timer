@@ -1,0 +1,10 @@
+[Unit]
+Description=Catch wallpaper changes that touch no watched file (swww, hyprpaper, swaybg)
+
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

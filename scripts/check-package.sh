@@ -14,6 +14,10 @@ done
 for helper in limiar-greeter-start limiar-greeter-check limiar-greeter-update limiar-recovery-session limiar-greeter-sessions; do
     test -x "$work/usr/lib/limiar-greeter/$helper"
 done
+test -x "$work/usr/bin/limiar-wallpaper"
+for unit in service path timer; do
+    test -s "$work/usr/lib/systemd/user/limiar-wallpaper.$unit"
+done
 test -s "$module/qt-version"
 test -x "$work/usr/src/limiar-greeter/scripts/build-presentation-probe.sh"
 for source in plugin.cpp presentationprobe.cpp presentationprobe.h qmldir; do

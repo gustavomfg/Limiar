@@ -14,5 +14,10 @@
 # Interface language: en or pt-BR (default follows LANG).
 #LIMIAR_LANGUAGE=pt-BR
 #
+# Fixed background and accent colour. Without them the greeter uses what
+# `limiar-wallpaper` publishes in /var/lib/limiar.
+#LIMIAR_WALLPAPER=/usr/share/backgrounds/login.jpg
+#LIMIAR_ACCENT=ffc9b5
+#
 # 1 keeps the planet still (state transitions still play).
 #LIMIAR_REDUCED_MOTION=1

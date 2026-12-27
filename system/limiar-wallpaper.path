@@ -1,0 +1,13 @@
+[Unit]
+Description=Follow wallpaper and theme changes for the Limiar login screen
+
+[Path]
+# Caelestia
+PathChanged=%S/caelestia/wallpaper/path.txt
+PathChanged=%S/caelestia/scheme.json
+# KDE Plasma, GNOME
+PathChanged=%E/plasma-org.kde.plasma.desktop-appletsrc
+PathChanged=%E/dconf/user
+
+[Install]
+WantedBy=default.target
