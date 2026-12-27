@@ -26,7 +26,7 @@ or authentication responses. Keep independent TTY recovery documented.
 ## Brand commitments
 "Relógio janela": the wallpaper blurred under a dark violet veil, giant
 Bricolage Grotesque clock digits that reveal it sharp, a glass login pill and
-corner controls, one warm peach accent. Visible keyboard focus and mouse
+corner controls, one accent (peach, or the desktop theme colour). Visible keyboard focus and mouse
 affordances. Normal UI hides developer shortcuts. See DESIGN.md.
 
 ## Scope

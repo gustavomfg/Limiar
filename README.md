@@ -18,18 +18,30 @@ Depois de o greetd aceitar a senha, a pílula, a data e os controles somem, o re
 
 ### Wallpaper
 
-O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `LIMIAR_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/limiar/current`. Sem arquivo legível, mostra um gradiente pastel. Nada no pacote copia o wallpaper para lá: copie à mão ou aponte `LIMIAR_WALLPAPER` para uma imagem legível por todos. No preview, o wallpaper atual do Caelestia é usado.
+O greeter roda como o usuário `greeter` e não lê o home de ninguém. Ele usa `LIMIAR_WALLPAPER` (do arquivo de ambiente abaixo) ou `/var/lib/limiar/current`. Sem arquivo legível, mostra um gradiente pastel. No preview, o wallpaper atual do Caelestia é usado.
 
-Copiar o wallpaper atual do Caelestia (e a cor média, usada pelo handoff abaixo):
+Para o login acompanhar o wallpaper e as cores do desktop, rode uma vez, com o seu usuário e sem `sudo`:
 
 ```sh
-sudo install -d -m 755 /var/lib/limiar
-sudo install -m 644 ~/.local/state/caelestia/wallpaper/current /var/lib/limiar/current
-magick /var/lib/limiar/current -resize '1x1!' -format '%[hex:p{0,0}]\n' info: | cut -c1-6 | sudo tee /var/lib/limiar/wallpaper.color
-sudo chmod 644 /var/lib/limiar/wallpaper.color
+limiar-wallpaper enable
 ```
 
-Ao trocar de wallpaper no Caelestia, repita esses comandos.
+O comando entrega `/var/lib/limiar` ao seu usuário (pede a senha do `sudo` só para isso) e liga duas unidades do systemd do usuário. A partir daí, cada troca é publicada em segundos e vale na próxima tela de login. Nada roda como root, e o greeter só aceita arquivos comuns de até 64 MB.
+
+| Programa | Wallpaper | Acento |
+|---|---|---|
+| Caelestia | na hora | cor principal do tema |
+| KDE Plasma, GNOME | na hora | tirado da imagem |
+| swww/awww, hyprpaper, swaybg | em até 5 minutos | tirado da imagem |
+| Outros | pelo comando abaixo | `--accent RRGGBB` ou tirado da imagem |
+
+Para publicar na hora ou usar outro programa, chame no script ou hook dele:
+
+```sh
+limiar-wallpaper set /caminho/da/imagem.jpg
+```
+
+`limiar-wallpaper status` mostra o que foi detectado e `limiar-wallpaper disable` desliga. Imagens que não são JPEG ou PNG, ou maiores que 3840 px, são convertidas; de vídeos, usa-se o primeiro quadro (precisa do `ffmpeg`). Com vários monitores ou usuários, vale um wallpaper só: o primeiro detectado do usuário que rodou `enable`.
 
 ### Handoff para o Hyprland
 
@@ -90,7 +102,8 @@ XKB_DEFAULT_LAYOUT=br             # layout para digitar a senha
 XKB_DEFAULT_VARIANT=abnt2
 LIMIAR_LANGUAGE=pt-BR           # en ou pt-BR; sem ela, segue o LANG
 LIMIAR_REDUCED_MOTION=1         # sem o zoom do relógio na entrada
-LIMIAR_WALLPAPER=/var/lib/limiar/current   # imagem do fundo (caminho absoluto)
+LIMIAR_WALLPAPER=/usr/share/backgrounds/login.jpg   # fixa o fundo (caminho absoluto)
+LIMIAR_ACCENT=ffc9b5            # fixa o acento
 ```
 
 As alterações valem no próximo início do greeter.

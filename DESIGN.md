@@ -87,7 +87,7 @@ Os tokens ficam em `components/theme/Theme.qml`; este documento explica o porqu�
 **Características:**
 
 - O wallpaper é o conteúdo; a interface é vidro sobre ele.
-- Um único acento quente (pêssego) para avatar, botão, foco e cursor.
+- Um único acento (pêssego, ou a cor do tema do desktop) para avatar, botão, foco e cursor.
 - Pílulas e círculos; nenhum canto vivo.
 - Uma família tipográfica, Bricolage Grotesque, em dois pesos.
 - Movimento só quando algo muda; a cena em repouso não redesenha.
@@ -107,8 +107,8 @@ O blur é calculado uma vez. Durante a saída, só a passada de máscara roda de
 
 ## Cores
 
-- **Accent (`#FFC9B5`):** avatar, botão de entrar, contorno de foco da pílula, cursor e foco dos botões de vidro. É a única cor saturada da interface.
-- **Accent ink (`#3A1D14`):** inicial do avatar sobre o acento. (No QML chama-se `accentInk`, porque nomes `on<Algo>` viram handlers de sinal.)
+- **Accent (`#FFC9B5`):** avatar, botão de entrar, contorno de foco da pílula, cursor e foco dos botões de vidro. É a única cor saturada da interface. O pêssego é o padrão; com `limiar-wallpaper`, o acento é a cor principal do tema do desktop, com a luminosidade limitada entre 80% e 90% para qualquer matiz manter o contraste.
+- **Accent ink (`#3A1D14`):** inicial do avatar e seta sobre o acento; acompanha o matiz dele quando o acento vem do tema. (No QML chama-se `accentInk`, porque nomes `on<Algo>` viram handlers de sinal.)
 - **Glass / glass hover:** fundo da pílula, dos controles e dos menus; o hover clareia e fica mais opaco.
 - **Veil (`#1D1733` a 45%):** escurece o wallpaper desfocado sem esconder as cores dele. Sozinho, não garante contraste em imagens claras; o vidro e a sombra de texto completam.
 - **Sombra de texto (`TextShade.qml`):** mancha difusa na cor do véu a 72%, com margem de 13 px e blur de 24 px, atrás dos textos que ficam direto sobre o wallpaper (data, mensagens da pílula e avisos do rodapé). Quase some em imagens escuras. A borda da sombra da data mal alcança a base dos dígitos (até 10 níveis de 255 em fundo branco).

@@ -22,18 +22,30 @@ Once greetd accepts the password, the pill, the date and the controls fade away,
 
 ### Wallpaper
 
-The greeter runs as the `greeter` user and reads nobody's home. It uses `LIMIAR_WALLPAPER` (from the environment file below) or `/var/lib/limiar/current`. Without a readable file it shows a pastel gradient. Nothing in the package copies the wallpaper there: copy it by hand or point `LIMIAR_WALLPAPER` at a world-readable image. The preview uses Caelestia's current wallpaper.
+The greeter runs as the `greeter` user and reads nobody's home. It uses `LIMIAR_WALLPAPER` (from the environment file below) or `/var/lib/limiar/current`. Without a readable file it shows a pastel gradient. In preview mode, Caelestia's current wallpaper is used.
 
-To copy Caelestia's current wallpaper (and its average colour, used by the handoff below):
+To make the login follow your desktop's wallpaper and colours, run this once, as your user and without `sudo`:
 
 ```sh
-sudo install -d -m 755 /var/lib/limiar
-sudo install -m 644 ~/.local/state/caelestia/wallpaper/current /var/lib/limiar/current
-magick /var/lib/limiar/current -resize '1x1!' -format '%[hex:p{0,0}]\n' info: | cut -c1-6 | sudo tee /var/lib/limiar/wallpaper.color
-sudo chmod 644 /var/lib/limiar/wallpaper.color
+limiar-wallpaper enable
 ```
 
-Repeat these commands after changing the wallpaper in Caelestia.
+It hands `/var/lib/limiar` to your user (asking for your `sudo` password only for that) and enables two systemd user units. From then on each change is published within seconds and shows on the next login screen. Nothing runs as root, and the greeter only accepts regular files up to 64 MB.
+
+| Program | Wallpaper | Accent |
+|---|---|---|
+| Caelestia | immediately | main colour of the theme |
+| KDE Plasma, GNOME | immediately | taken from the image |
+| swww/awww, hyprpaper, swaybg | within 5 minutes | taken from the image |
+| Others | with the command below | `--accent RRGGBB` or taken from the image |
+
+To publish right away, or from another program, call this in its script or hook:
+
+```sh
+limiar-wallpaper set /path/to/image.jpg
+```
+
+`limiar-wallpaper status` shows what was detected and `limiar-wallpaper disable` turns it off. Images that are not JPEG or PNG, or larger than 3840 px, are converted; videos use their first frame (needs `ffmpeg`). With several monitors or users there is a single wallpaper: the first one detected for the user who ran `enable`.
 
 ### Handoff to Hyprland
 
@@ -94,7 +106,8 @@ XKB_DEFAULT_LAYOUT=br             # layout used to type the password
 XKB_DEFAULT_VARIANT=abnt2
 LIMIAR_LANGUAGE=pt-BR           # en or pt-BR; otherwise follows LANG
 LIMIAR_REDUCED_MOTION=1         # no clock zoom on the way in
-LIMIAR_WALLPAPER=/var/lib/limiar/current   # background image (absolute path)
+LIMIAR_WALLPAPER=/usr/share/backgrounds/login.jpg   # pins the background (absolute path)
+LIMIAR_ACCENT=ffc9b5            # pins the accent
 ```
 
 Changes apply the next time the greeter starts.

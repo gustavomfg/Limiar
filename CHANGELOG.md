@@ -13,6 +13,11 @@
   is bundled. The orbital shader, its build step and `qt6-shadertools` are gone.
 - Wallpaper from `LIMIAR_WALLPAPER` (allowlisted in the environment file) or
   `/var/lib/limiar/current`.
+- `limiar-wallpaper`: the login follows the desktop's wallpaper and accent
+  colour (Caelestia, Plasma, GNOME, swww/awww, hyprpaper, swaybg, or
+  `limiar-wallpaper set IMAGE` from any hook). Opt in with
+  `limiar-wallpaper enable`; it runs as the user, never as root.
+- `LIMIAR_ACCENT` pins the accent colour.
 - `handoff/`: optional Hyprland/Caelestia hook so the session's first frame is
   the same sharp wallpaper.
 - The password field's cursor blinks with a fade and holds still while typing.
